@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Клевер — быстрый браузер для Windows на Chromium (Electron) с расширениями Chrome, тёмными темами, фонами новой вкладки и локальным голосовым поиском.">
+  <title>Клевер — браузер для Windows</title>
+  <link rel="icon" type="image/png" href="assets/img/icon.png">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="index.html" aria-label="Клевер — на главную">
+        <img src="assets/img/logo.svg" alt="" width="34" height="34">
+        <span>Клевер</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="index.html" aria-current="page">Главная</a></li>
+          <li><a href="features.html">Возможности</a></li>
+          <li><a href="download.html">Скачать</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-tools">
+        <div class="theme-switch" role="group" aria-label="Цветовая тема сайта">
+          <button class="theme-dot dot-violet" type="button" data-theme-set="violet" aria-pressed="true" aria-label="Фиолетовая тема" title="Фиолетовая тема"></button>
+          <button class="theme-dot dot-emerald" type="button" data-theme-set="emerald" aria-pressed="false" aria-label="Изумрудная тема" title="Изумрудная тема"></button>
+          <button class="theme-dot dot-rose" type="button" data-theme-set="rose" aria-pressed="false" aria-label="Розовая тема" title="Розовая тема"></button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="download.html">Скачать</a>
+        <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <img class="hero-mark" src="assets/img/clover-outline.svg" alt="" width="520" height="520" aria-hidden="true">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Версия 1.0 · Windows · Chromium внутри</p>
+          <h1>Браузер, в котором <span class="grad">всё на месте</span></h1>
+          <p class="lead">
+            Клевер — быстрый браузер на движке Chromium (Electron). Вкладки и закладки,
+            расширения из Chrome Web Store, тёмные темы, фоны новой вкладки и голосовой
+            поиск, который работает прямо на компьютере.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="download.html">Скачать для Windows</a>
+            <a class="btn btn-ghost btn-lg" href="features.html">Что умеет Клевер</a>
+          </div>
+          <ul class="hero-notes">
+            <li>Установщик Setup.exe</li>
+            <li>Расширения Chrome</li>
+            <li>GPL-3.0 · swagraver-max</li>
+          </ul>
+        </div>
+
+        <div class="browser-wrap">
+          <div class="browser-glow" aria-hidden="true"></div>
+          <div class="browser-frame">
+            <div class="browser-top">
+              <div class="browser-bar">
+                <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="mock-address" aria-hidden="true">
+                  <span>🔒</span>
+                  <b id="mockUrl">klever://новая-вкладка</b>
+                </div>
+              </div>
+              <div class="tab-row" role="tablist" aria-label="Демонстрация вкладок Клевера">
+                <button class="mock-tab" type="button" role="tab" id="tab-newtab" aria-selected="true" aria-controls="panel-newtab" data-panel="newtab" data-url="klever://новая-вкладка" tabindex="0">
+                  <span class="tab-ico" aria-hidden="true">◆</span>Новая вкладка
+                </button>
+                <button class="mock-tab" type="button" role="tab" id="tab-ext" aria-selected="false" aria-controls="panel-ext" data-panel="ext" data-url="klever://расширения" tabindex="-1">
+                  <span class="tab-ico" aria-hidden="true">✚</span>Расширения
+                </button>
+                <button class="mock-tab" type="button" role="tab" id="tab-voice" aria-selected="false" aria-controls="panel-voice" data-panel="voice" data-url="klever://голосовой-поиск" tabindex="-1">
+                  <span class="tab-ico" aria-hidden="true">●</span>Голосовой поиск
+                </button>
+                <span class="mock-plus" aria-hidden="true">+</span>
+              </div>
+            </div>
+
+            <div class="browser-body">
+              <div class="mock-panel is-active" id="panel-newtab" role="tabpanel" aria-labelledby="tab-newtab" data-panel-id="newtab">
+                <div class="newtab-head">
+                  <div>
+                    <div class="newtab-time" id="mockClock">12:00</div>
+                    <div class="newtab-date" id="mockDate">Сегодня</div>
+                  </div>
+                  <span class="newtab-badge">Фон «Сакура»</span>
+                </div>
+
+                <form class="mock-search" id="mockSearchForm" novalidate>
+                  <label class="sr-only" for="mockSearchInput">Поисковый запрос для демонстрации</label>
+                  <input id="mockSearchInput" type="search" placeholder="Поиск или адрес сайта…" autocomplete="off">
+                  <button type="submit">Найти</button>
+                </form>
+                <div class="mock-search-meta" id="mockSearchMeta" role="status" aria-live="polite">Введите запрос — подсказки появятся здесь.</div>
+                <ul class="suggestion-list" id="mockSuggestions"></ul>
+              </div>
+
+              <div class="mock-panel" id="panel-ext" role="tabpanel" aria-labelledby="tab-ext" data-panel-id="ext">
+                <div class="newtab-head">
+                  <div>
+                    <div class="newtab-time">Расширения</div>
+                    <div class="newtab-date">Manifest V2 и V3 · Chrome Web Store</div>
+                  </div>
+                  <span class="newtab-badge">3 установлено</span>
+                </div>
+                <div class="mock-ext-grid">
+                  <div class="mock-ext">
+                    <div class="ext-top"><span class="ext-ico" aria-hidden="true">↕</span>Volume Master</div>
+                    <p>Управление громкостью вкладок прямо из панели расширений.</p>
+                    <span class="ext-tag">активно</span>
+                  </div>
+                  <div class="mock-ext">
+                    <div class="ext-top"><span class="ext-ico" aria-hidden="true">◆</span>ЮБуст</div>
+                    <p>Расширение из Chrome Web Store с собственным popup-меню.</p>
+                    <span class="ext-tag">активно</span>
+                  </div>
+                  <div class="mock-ext">
+                    <div class="ext-top"><span class="ext-ico" aria-hidden="true">◇</span>NordPass</div>
+                    <p>Менеджер паролей с фоновым service worker.</p>
+                    <span class="ext-tag">активно</span>
+                  </div>
+                  <div class="mock-ext">
+                    <div class="ext-top"><span class="ext-ico" aria-hidden="true">＋</span>Установить из папки</div>
+                    <p>Загрузите распакованное расширение без публикации.</p>
+                    <span class="ext-tag">в один клик</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mock-panel" id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" data-panel-id="voice">
+                <div class="newtab-head">
+                  <div>
+                    <div class="newtab-time">Голосовой поиск</div>
+                    <div class="newtab-date">sherpa-onnx · модель vosk-ru-small</div>
+                  </div>
+                  <span class="newtab-badge">локально</span>
+                </div>
+                <div class="mock-voice">
+                  <div class="voice-card">
+                    <button class="voice-btn" id="voiceBtn" type="button" aria-pressed="false" aria-label="Включить демонстрацию голосового поиска">●</button>
+                    <div class="voice-copy">
+                      <strong>Слушать голосовую команду</strong>
+                      <span id="voiceStatus">Голосовой поиск работает локально — это демонстрация состояния</span>
+                    </div>
+                    <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                  <div class="voice-card">
+                    <div class="voice-copy">
+                      <strong>Приватность по умолчанию</strong>
+                      <span>Модель распознавания речи хранится на компьютере, запросы не уходят в облако.</span>
+                    </div>
+                  </div>
+                  <div class="voice-card">
+                    <div class="voice-copy">
+                      <strong>Быстрый вызов</strong>
+                      <span>Скажите: «Клевер, открой настройки» или «Клевер, найди погоду».</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <ul class="fact-strip reveal" aria-label="Коротко о Клевере">
+        <li><strong>Chromium / Electron</strong><span>современный движок и знакомые сайты</span></li>
+        <li><strong>Manifest V2 и V3</strong><span>расширения Chrome работают из коробки</span></li>
+        <li><strong>vosk-ru-small</strong><span>локальный голосовой поиск без облака</span></li>
+        <li><strong>GPL-3.0</strong><span>открытый исходный код на GitHub</span></li>
+      </ul>
+    </div>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Всё нужное — уже внутри</h2>
+          <p>Клевер не заставляет искать дополнения по десяткам сайтов: вкладки, пароли, расширения и оформление собраны в одном окне.</p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card span-7 bento-wide accent-mint reveal">
+            <span class="bento-icon" aria-hidden="true">✚</span>
+            <h3>Расширения Chrome без переделок</h3>
+            <p>Поддержка Manifest V2 и V3, установка из папки и Chrome Web Store, content_scripts, фоновые service worker и страницы, popup-меню и привычные API <code>chrome.*</code>.</p>
+            <div class="ext-chips" aria-label="Поддерживаемые API расширений">
+              <span><b>runtime</b></span><span><b>storage</b></span><span><b>tabs</b></span><span><b>cookies</b></span><span><b>alarms</b></span><span><b>proxy</b></span><span><b>offscreen</b></span><span><b>tabCapture</b></span>
+            </div>
+          </article>
+
+          <article class="bento-card span-5 reveal">
+            <span class="bento-icon" aria-hidden="true">✦</span>
+            <h3>Темы и фоны новой вкладки</h3>
+            <p>«Горы», «Сакура», «Цветение» и Minecraft — меняйте настроение браузера под себя.</p>
+            <div class="theme-preview" data-scene="sakura" aria-hidden="true">
+              <span class="tp-caption">Сакура</span>
+            </div>
+          </article>
+
+          <article class="bento-card span-4 reveal">
+            <span class="bento-icon" aria-hidden="true">●</span>
+            <h3>Голосовой поиск</h3>
+            <p>Локальная модель vosk-ru-small и sherpa-onnx понимают русскую речь без отправки запросов в облако.</p>
+          </article>
+
+          <article class="bento-card span-4 accent-rose reveal">
+            <span class="bento-icon" aria-hidden="true">⚿</span>
+            <h3>Пароли под защитой</h3>
+            <p>Менеджер паролей шифрует сохранённые данные через Windows DPAPI — ключи остаются на вашем компьютере.</p>
+          </article>
+
+          <article class="bento-card span-4 reveal">
+            <span class="bento-icon" aria-hidden="true">⌘</span>
+            <h3>Вкладки, закладки, история</h3>
+            <p>Адресная строка с подсказками, загрузки, история и закладки — всё, к чему вы привыкли в большом браузере.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0">
+      <div class="container showcase reveal">
+        <div class="showcase-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Новая вкладка</p>
+          <h2>Каждый день — новое настроение</h2>
+          <p>Четыре сцены в тёмной фиолетовой гамме. Фон занимает всю новую вкладку, а поиск и подсказки остаются под рукой.</p>
+          <a class="btn btn-ghost" href="features.html#themes">Попробовать сцены</a>
+        </div>
+        <div class="scene-grid" aria-label="Фоны новой вкладки Клевера">
+          <div class="scene-card scene-mountains"><strong>Горы</strong><small>тёмные хребты и рассвет</small></div>
+          <div class="scene-card scene-sakura"><strong>Сакура</strong><small>розовые цветы в ночи</small></div>
+          <div class="scene-card scene-blossom"><strong>Цветение</strong><small>розовые и мятные переливы</small></div>
+          <div class="scene-card scene-minecraft"><strong>Minecraft</strong><small>пиксельный мир</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0">
+      <div class="container">
+        <div class="keys-layout reveal">
+          <div class="keys-copy">
+            <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Горячие клавиши</p>
+            <h2 class="showcase-copy" style="margin:0 0 14px; font-size: clamp(30px, 3.8vw, 44px); line-height:1.1; letter-spacing:-0.03em;">Привычные сочетания на месте</h2>
+            <p>Клавиатурные команды работают как в Chrome — не нужно переучиваться после перехода.</p>
+            <a class="btn btn-ghost" href="features.html#shortcuts">Все возможности</a>
+          </div>
+          <table class="keys-table" aria-label="Горячие клавиши Клевера">
+            <tbody>
+              <tr><td>Новая вкладка</td><td><kbd>Ctrl</kbd> + <kbd>T</kbd></td></tr>
+              <tr><td>Закрыть вкладку</td><td><kbd>Ctrl</kbd> + <kbd>W</kbd></td></tr>
+              <tr><td>Переключить вкладку</td><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td></tr>
+              <tr><td>Адресная строка</td><td><kbd>Ctrl</kbd> + <kbd>L</kbd></td></tr>
+              <tr><td>Обновить страницу</td><td><kbd>Ctrl</kbd> + <kbd>R</kbd></td></tr>
+              <tr><td>Загрузки</td><td><kbd>Ctrl</kbd> + <kbd>J</kbd></td></tr>
+              <tr><td>Назад и вперёд</td><td><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td></tr>
+              <tr><td>Инструменты разработчика</td><td><kbd>F12</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0">
+      <div class="container reveal">
+        <div class="cta-band">
+          <div>
+            <h2>Попробуйте Клевер сегодня</h2>
+            <p>Установщик скачает готовую сборку, распакует её и создаст ярлыки на рабочем столе и в меню «Пуск».</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="download.html">Скачать Клевер</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/swagraver-max/klever" target="_blank" rel="noopener">Исходный код</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/img/logo.svg" alt="" width="26" height="26">
+        <span>Клевер · браузер для Windows</span>
+      </div>
+      <nav class="footer-links" aria-label="Навигация в подвале">
+        <a href="index.html">Главная</a>
+        <a href="features.html">Возможности</a>
+        <a href="download.html">Скачать</a>
+        <a href="https://github.com/swagraver-max/klever" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <p class="footer-note">© <span data-year>2026</span> Клевер. Автор и владелец проекта — swagraver-max. Лицензия GNU GPL v3.0.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
