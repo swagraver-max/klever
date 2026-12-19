@@ -1,0 +1,6 @@
+﻿node_modules/
+Klever-win64.zip
+Исходники Setup/Klever-win64.zip
+dist/
+*.log
+

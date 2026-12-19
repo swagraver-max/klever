@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>Загрузки</title>
+<link rel="stylesheet" href="dlpop.css" />
+<link rel="stylesheet" href="themes.css" />
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <span class="title">Загрузки</span>
+      <button class="link" id="openPage" title="Открыть страницу загрузок (Ctrl+J)">Все загрузки</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 4.4v10.2M7.8 10.4L12 14.6l4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19.2h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Загрузок пока нет</span>
+    </div>
+    <div class="foot" id="foot" hidden>
+      <button class="flink" id="openFolder">Папка загрузок</button>
+      <button class="flink" id="clearDone">Очистить завершённые</button>
+    </div>
+  </div>
+  <script src="themes.js"></script>
+  <script src="dlpop.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMinYMin slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b4789"/>
+      <stop offset=".32" stop-color="#573a73"/>
+      <stop offset=".62" stop-color="#422c5e"/>
+      <stop offset=".86" stop-color="#2d1e45"/>
+      <stop offset="1" stop-color="#221636"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".18" cy=".12" r=".75">
+      <stop offset="0" stop-color="#8a5aa6" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#6a4488" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#35264b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonHalo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e9d6ff" stop-opacity=".55"/>
+      <stop offset=".35" stop-color="#c9a9f5" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#c9a9f5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon" cx=".38" cy=".34" r=".72">
+      <stop offset="0" stop-color="#fbf4ff"/>
+      <stop offset=".55" stop-color="#e3d0fb"/>
+      <stop offset="1" stop-color="#b898e6"/>
+    </radialGradient>
+    <linearGradient id="farMt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c5aa6"/>
+      <stop offset="1" stop-color="#553a7a"/>
+    </linearGradient>
+    <linearGradient id="midMt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#513670"/>
+      <stop offset="1" stop-color="#33224c"/>
+    </linearGradient>
+    <linearGradient id="nearHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1b41"/>
+      <stop offset="1" stop-color="#170f27"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3ccff" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#e3ccff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#e3ccff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#120b1f" stop-opacity="0"/>
+      <stop offset="1" stop-color="#120b1f" stop-opacity=".62"/>
+    </linearGradient>
+
+    <path id="petal" d="M0,0 C5.5,-3 9.5,-9.5 8,-16 C6,-18 2.5,-15.5 0,-12 C-2.5,-15.5 -6,-18 -8,-16 C-9.5,-9.5 -5.5,-3 0,0 Z"/>
+
+    <g id="fl">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <circle r="3" fill="#5a1633"/>
+      <g fill="#ffd7e2">
+        <circle cx="0" cy="-5.2" r="1.1"/>
+        <circle cx="4.9" cy="-1.6" r="1.1"/>
+        <circle cx="3" cy="4.2" r="1.1"/>
+        <circle cx="-3" cy="4.2" r="1.1"/>
+        <circle cx="-4.9" cy="-1.6" r="1.1"/>
+      </g>
+    </g>
+
+    <g id="bud">
+      <ellipse cx="0" cy="0" rx="6" ry="4"/>
+      <circle cx="5" cy="-1" r="2.4" fill="#6d1f3d"/>
+    </g>
+  </defs>
+
+  <!-- небо -->
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+
+  <!-- звёзды -->
+  <g fill="#f6ecff">
+    <circle cx="90" cy="40" r="1.6" opacity=".85"/>
+    <circle cx="170" cy="120" r="1.2" opacity=".6"/>
+    <circle cx="260" cy="46" r="1.9" opacity=".9"/>
+    <circle cx="330" cy="150" r="1.1" opacity=".55"/>
+    <circle cx="410" cy="70" r="1.5" opacity=".8"/>
+    <circle cx="470" cy="30" r="1.1" opacity=".6"/>
+    <circle cx="525" cy="110" r="2.1" opacity=".95"/>
+    <circle cx="590" cy="56" r="1.3" opacity=".7"/>
+    <circle cx="640" cy="170" r="1.6" opacity=".8"/>
+    <circle cx="705" cy="90" r="1.2" opacity=".65"/>
+    <circle cx="760" cy="40" r="1.8" opacity=".85"/>
+    <circle cx="820" cy="140" r="1.1" opacity=".55"/>
+    <circle cx="880" cy="64" r="1.5" opacity=".8"/>
+    <circle cx="935" cy="30" r="1.2" opacity=".6"/>
+    <circle cx="990" cy="120" r="2.0" opacity=".9"/>
+    <circle cx="1050" cy="60" r="1.3" opacity=".7"/>
+    <circle cx="1110" cy="150" r="1.2" opacity=".6"/>
+    <circle cx="1180" cy="50" r="1.7" opacity=".85"/>
+    <circle cx="1260" cy="110" r="1.2" opacity=".6"/>
+    <circle cx="1320" cy="40" r="2.1" opacity=".95"/>
+    <circle cx="1390" cy="130" r="1.4" opacity=".7"/>
+    <circle cx="1460" cy="52" r="1.6" opacity=".8"/>
+    <circle cx="1520" cy="150" r="1.1" opacity=".55"/>
+    <circle cx="1570" cy="70" r="1.8" opacity=".85"/>
+    <circle cx="140" cy="230" r="1.2" opacity=".55"/>
+    <circle cx="470" cy="260" r="1.4" opacity=".65"/>
+    <circle cx="720" cy="280" r="1.2" opacity=".55"/>
+    <circle cx="960" cy="330" r="1.5" opacity=".7"/>
+    <circle cx="1080" cy="260" r="1.1" opacity=".5"/>
+    <circle cx="1460" cy="250" r="1.3" opacity=".6"/>
+    <circle cx="1540" cy="300" r="1.6" opacity=".75"/>
+    <circle cx="620" cy="420" r="1.2" opacity=".5"/>
+    <circle cx="850" cy="470" r="1.3" opacity=".55"/>
+    <circle cx="1340" cy="470" r="1.1" opacity=".5"/>
+    <circle cx="1500" cy="520" r="1.4" opacity=".6"/>
+  </g>
+
+  <!-- луна -->
+  <circle cx="1210" cy="345" r="205" fill="url(#moonHalo)"/>
+  <circle cx="1210" cy="345" r="86" fill="url(#moon)"/>
+  <circle cx="1180" cy="318" r="14" fill="#cdb4ef" opacity=".45"/>
+  <circle cx="1236" cy="366" r="20" fill="#c3a6e8" opacity=".35"/>
+  <circle cx="1214" cy="300" r="9" fill="#c7abe9" opacity=".4"/>
+  <circle cx="1172" cy="372" r="8" fill="#c7abe9" opacity=".35"/>
+
+  <!-- дальние горы -->
+  <path d="M -60 720 L 90 655 L 205 690 L 330 606 L 468 668 L 610 596 L 748 662 L 882 620 L 1012 678 L 1150 616 L 1290 668 L 1442 610 L 1600 656 L 1660 646 L 1660 1010 L -60 1010 Z" fill="url(#farMt)" opacity=".9"/>
+  <g fill="#e6d6ff" opacity=".42">
+    <polygon points="330,606 296,628 316,634 336,622 352,636 372,628"/>
+    <polygon points="610,596 576,620 596,624 616,612 636,628 652,620"/>
+    <polygon points="1150,616 1122,640 1140,642 1158,630 1176,644 1190,636"/>
+    <polygon points="1442,610 1416,632 1432,636 1450,622 1466,638 1478,630"/>
+    <polygon points="90,655 68,670 82,674 94,664 108,676 120,668"/>
+    <polygon points="1290,668 1270,682 1282,686 1294,676 1308,688 1320,680"/>
+  </g>
+
+  <!-- дымка между хребтами -->
+  <rect x="0" y="690" width="1600" height="120" fill="url(#mist)"/>
+
+  <!-- средние горы -->
+  <path d="M -60 806 L 118 734 L 262 774 L 420 702 L 560 762 L 722 706 L 862 756 L 1022 716 L 1172 766 L 1332 720 L 1482 762 L 1660 726 L 1660 1010 L -60 1010 Z" fill="url(#midMt)"/>
+  <g fill="#d6c1f5" opacity=".28">
+    <polygon points="118,734 86,752 106,758 124,744 142,760 160,752"/>
+    <polygon points="420,702 382,726 404,732 424,716 444,734 466,724"/>
+    <polygon points="722,706 690,728 710,732 726,718 744,734 762,726"/>
+    <polygon points="1332,720 1304,740 1322,744 1338,730 1354,746 1370,738"/>
+    <polygon points="1482,762 1460,776 1474,780 1486,770 1500,782 1512,774"/>
+  </g>
+
+  <!-- дымка перед ближними холмами -->
+  <rect x="0" y="800" width="1600" height="110" fill="url(#mist)" opacity=".7"/>
+
+  <!-- ближние холмы -->
+  <path d="M -60 902 C 140 852 300 880 470 852 C 650 822 800 870 980 846 C 1160 822 1330 866 1500 842 C 1560 834 1620 838 1660 846 L 1660 1010 L -60 1010 Z" fill="url(#nearHill)"/>
+
+  <!-- затемнение низа для читаемости -->
+  <rect x="0" y="760" width="1600" height="240" fill="url(#bottomShade)"/>
+
+  <!-- задний план: тёмные силуэты цветов -->
+  <g fill="#8a3354" opacity=".55">
+    <use href="#fl" transform="translate(40 170) scale(2.1) rotate(12)"/>
+    <use href="#fl" transform="translate(230 90) scale(1.9) rotate(40)"/>
+    <use href="#fl" transform="translate(190 250) scale(2.2) rotate(-18)"/>
+    <use href="#fl" transform="translate(340 330) scale(2) rotate(25)"/>
+    <use href="#fl" transform="translate(90 390) scale(2.3) rotate(-8)"/>
+    <use href="#fl" transform="translate(300 450) scale(1.8) rotate(30)"/>
+    <use href="#fl" transform="translate(470 220) scale(1.9) rotate(5)"/>
+    <use href="#fl" transform="translate(560 340) scale(1.8) rotate(-20)"/>
+    <use href="#fl" transform="translate(660 250) scale(1.7) rotate(18)"/>
+    <use href="#fl" transform="translate(760 170) scale(1.5) rotate(-10)"/>
+    <use href="#fl" transform="translate(900 380) scale(1.5) rotate(22)"/>
+    <use href="#fl" transform="translate(1010 250) scale(1.3) rotate(-15)"/>
+  </g>
+
+  <!-- ветви -->
+  <g fill="none" stroke="#221433" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -60 480 C 40 430 110 350 250 300" stroke-width="58"/>
+    <path d="M 200 320 C 340 260 520 260 670 306" stroke-width="36"/>
+    <path d="M 620 302 C 760 340 870 310 990 248" stroke-width="24"/>
+    <path d="M 940 262 C 1040 218 1130 196 1250 170" stroke-width="14"/>
+    <path d="M 1220 176 C 1305 162 1370 140 1445 98" stroke-width="8"/>
+    <path d="M 1410 106 C 1460 88 1505 66 1550 40" stroke-width="4"/>
+
+    <path d="M 290 300 C 282 370 315 430 385 482" stroke-width="15"/>
+    <path d="M 378 476 C 425 512 480 534 540 546" stroke-width="6"/>
+
+    <path d="M 545 280 C 600 214 656 176 736 144" stroke-width="12"/>
+    <path d="M 705 154 C 758 128 805 104 862 82" stroke-width="5"/>
+
+    <path d="M 760 328 C 825 392 890 430 976 462" stroke-width="10"/>
+    <path d="M 955 455 C 1008 476 1052 498 1100 532" stroke-width="4"/>
+
+    <path d="M 1046 226 C 1068 156 1110 116 1176 84" stroke-width="7"/>
+    <path d="M 1108 204 C 1190 252 1262 294 1346 316" stroke-width="6"/>
+    <path d="M 1330 312 C 1392 334 1440 356 1512 366" stroke-width="3"/>
+
+    <path d="M 168 342 C 146 258 124 214 88 162" stroke-width="16"/>
+    <path d="M 92 166 C 70 122 40 92 6 60" stroke-width="6"/>
+
+    <path d="M 100 560 C 130 610 170 648 226 676" stroke-width="9"/>
+    <path d="M 430 540 C 448 584 482 616 528 640" stroke-width="5"/>
+  </g>
+
+  <!-- цветы: основные -->
+  <g>
+    <use href="#fl" transform="translate(70 118) scale(2.3) rotate(10)" fill="#d76a8a"/>
+    <use href="#fl" transform="translate(154 66) scale(1.8) rotate(34)" fill="#e58ba5"/>
+    <use href="#fl" transform="translate(126 212) scale(2.6) rotate(-12)" fill="#c44e70"/>
+    <use href="#fl" transform="translate(214 146) scale(2.1) rotate(20)" fill="#e792ad"/>
+    <use href="#fl" transform="translate(60 306) scale(2.4) rotate(-24)" fill="#d26484"/>
+    <use href="#fl" transform="translate(184 336) scale(2.0) rotate(15)" fill="#c24a6c"/>
+    <use href="#fl" transform="translate(286 222) scale(2.2) rotate(8)" fill="#e07a97"/>
+    <use href="#fl" transform="translate(336 118) scale(1.7) rotate(-30)" fill="#f0a3ba"/>
+    <use href="#fl" transform="translate(396 190) scale(1.9) rotate(22)" fill="#d26484"/>
+    <use href="#fl" transform="translate(252 404) scale(2.2) rotate(-6)" fill="#e58ba5"/>
+    <use href="#fl" transform="translate(140 446) scale(1.7) rotate(40)" fill="#c44e70"/>
+    <use href="#fl" transform="translate(424 318) scale(1.9) rotate(-16)" fill="#e792ad"/>
+    <use href="#fl" transform="translate(486 128) scale(1.6) rotate(28)" fill="#e58ba5"/>
+    <use href="#fl" transform="translate(352 384) scale(1.6) rotate(-34)" fill="#d26484"/>
+    <use href="#fl" transform="translate(26 62) scale(1.7) rotate(52)" fill="#e07a97"/>
+    <use href="#fl" transform="translate(108 524) scale(1.6) rotate(12)" fill="#d26484"/>
+    <use href="#fl" transform="translate(18 392) scale(1.9) rotate(-44)" fill="#c44e70"/>
+    <use href="#fl" transform="translate(232 500) scale(1.5) rotate(24)" fill="#e792ad"/>
+
+    <use href="#fl" transform="translate(566 250) scale(1.8) rotate(14)" fill="#d26484"/>
+    <use href="#fl" transform="translate(624 162) scale(1.6) rotate(-22)" fill="#f0a3ba"/>
+    <use href="#fl" transform="translate(664 332) scale(1.7) rotate(30)" fill="#c44e70"/>
+    <use href="#fl" transform="translate(724 222) scale(1.5) rotate(-8)" fill="#e07a97"/>
+    <use href="#fl" transform="translate(782 122) scale(1.4) rotate(44)" fill="#e58ba5"/>
+    <use href="#fl" transform="translate(842 304) scale(1.6) rotate(-18)" fill="#d26484"/>
+    <use href="#fl" transform="translate(884 434) scale(1.4) rotate(16)" fill="#e792ad"/>
+    <use href="#fl" transform="translate(934 244) scale(1.4) rotate(-28)" fill="#f0a3ba"/>
+    <use href="#fl" transform="translate(996 454) scale(1.3) rotate(24)" fill="#d26484"/>
+    <use href="#fl" transform="translate(1014 192) scale(1.2) rotate(6)" fill="#e07a97"/>
+
+    <use href="#fl" transform="translate(1104 120) scale(1.2) rotate(32)" fill="#e58ba5"/>
+    <use href="#fl" transform="translate(1232 172) scale(1.1) rotate(-12)" fill="#d26484"/>
+    <use href="#fl" transform="translate(1344 122) scale(1.0) rotate(20)" fill="#e07a97"/>
+    <use href="#fl" transform="translate(1432 92) scale(.9) rotate(-26)" fill="#f0a3ba"/>
+    <use href="#fl" transform="translate(1332 314) scale(1.0) rotate(10)" fill="#d26484"/>
+    <use href="#fl" transform="translate(1486 364) scale(.8) rotate(-18)" fill="#e58ba5"/>
+    <use href="#fl" transform="translate(1182 92) scale(.9) rotate(46)" fill="#f0a3ba"/>
+    <use href="#fl" transform="translate(1520 372) scale(.7) rotate(28)" fill="#e792ad"/>
+  </g>
+
+  <!-- бутоны -->
+  <g fill="#b8436a">
+    <use href="#bud" transform="translate(880 78) scale(1.4) rotate(-20)"/>
+    <use href="#bud" transform="translate(556 548) scale(1.5) rotate(25)"/>
+    <use href="#bud" transform="translate(1108 540) scale(1.3) rotate(35)"/>
+    <use href="#bud" transform="translate(1560 36) scale(1.2) rotate(-30)"/>
+    <use href="#bud" transform="translate(1516 368) scale(1.3) rotate(10)"/>
+    <use href="#bud" transform="translate(232 680) scale(1.6) rotate(40)"/>
+    <use href="#bud" transform="translate(534 644) scale(1.4) rotate(20)"/>
+    <use href="#bud" transform="translate(4 56) scale(1.5) rotate(-40)"/>
+    <use href="#bud" transform="translate(1268 300) scale(1.1) rotate(-15)"/>
+    <use href="#bud" transform="translate(700 136) scale(1.2) rotate(-24)"/>
+  </g>
+
+  <!-- опавшие лепестки -->
+  <g opacity=".62">
+    <use href="#petal" transform="translate(612 432) rotate(32) scale(1.1)" fill="#e58ba5"/>
+    <use href="#petal" transform="translate(460 572) rotate(-24) scale(.9)" fill="#f0a3ba"/>
+    <use href="#petal" transform="translate(838 548) rotate(58) scale(1.0)" fill="#d76a8a"/>
+    <use href="#petal" transform="translate(996 628) rotate(12) scale(.8)" fill="#e792ad"/>
+    <use href="#petal" transform="translate(310 612) rotate(-48) scale(1.0)" fill="#e58ba5"/>
+    <use href="#petal" transform="translate(1216 548) rotate(26) scale(.8)" fill="#f0a3ba"/>
+    <use href="#petal" transform="translate(716 706) rotate(70) scale(.9)" fill="#d76a8a"/>
+    <use href="#petal" transform="translate(1062 768) rotate(-16) scale(.8)" fill="#e792ad"/>
+    <use href="#petal" transform="translate(528 768) rotate(40) scale(.9)" fill="#e58ba5"/>
+    <use href="#petal" transform="translate(1362 656) rotate(-32) scale(.8)" fill="#f0a3ba"/>
+    <use href="#petal" transform="translate(196 820) rotate(18) scale(.9)" fill="#d76a8a"/>
+    <use href="#petal" transform="translate(884 878) rotate(-52) scale(.8)" fill="#e58ba5"/>
+    <use href="#petal" transform="translate(1502 800) rotate(44) scale(.8)" fill="#d76a8a"/>
+  </g>
+</svg>

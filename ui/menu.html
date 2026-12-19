@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>Меню</title>
+<link rel="stylesheet" href="menu.css" />
+<link rel="stylesheet" href="themes.css" />
+</head>
+<body>
+  <div class="bg"></div>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="logo">
+        <svg viewBox="0 0 32 32"><defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--accent-hi)"/><stop offset="55%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent-2)"/>
+          </linearGradient></defs>
+          <g fill="url(#g)">
+            <circle cx="11.2" cy="11.2" r="5.8"/><circle cx="20.8" cy="11.2" r="5.8"/>
+            <circle cx="11.2" cy="20.8" r="5.8"/><circle cx="20.8" cy="20.8" r="5.8"/>
+            <rect x="14.85" y="18.5" width="2.3" height="11.5" rx="1.15"/>
+          </g>
+        </svg>
+        <div>
+          <h1>Меню</h1>
+          <p class="sub">Клевер 1.0 · движок Chromium</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="cols2">
+        <div>
+          <div class="label">Поисковая система</div>
+          <div class="engines" id="engines">
+            <button class="eng" data-eng="google">Google</button>
+            <button class="eng" data-eng="yandex">Яндекс</button>
+            <button class="eng" data-eng="ddg">DuckDuckGo</button>
+          </div>
+        </div>
+        <div>
+          <div class="label">Масштаб</div>
+          <div class="zooms">
+            <button class="zoomb" data-act="zoomout" title="Уменьшить (Ctrl −)">−</button>
+            <button class="zoomb" data-act="zoomreset" title="Обычный масштаб (Ctrl 0)">100%</button>
+            <button class="zoomb" data-act="zoomin" title="Увеличить (Ctrl +)">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Тема оформления</div>
+      <div class="themes" id="themes"></div>
+    </section>
+    <section class="card">
+      <div class="label">Фон новой вкладки</div>
+      <div class="backgrounds" id="backgrounds">
+        <button class="bg-choice" data-bg="mountains">Горы</button>
+        <button class="bg-choice" data-bg="sakura">Сакура</button>
+        <button class="bg-choice" data-bg="blossom" title="Фиолетовый фон с цветущей веткой сакуры">Цветение</button>
+        <button class="bg-choice" data-bg="minecraft">Minecraft</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Быстрые действия</div>
+      <div class="grid2">
+        <button class="mi" data-act="newtab"><span>Новая вкладка</span><kbd>Ctrl+T</kbd></button>
+        <button class="mi" data-act="reload"><span>Обновить страницу</span><kbd>Ctrl+R</kbd></button>
+        <button class="mi" data-act="downloads"><span>Загрузки</span><kbd>Ctrl+J</kbd></button>
+        <button class="mi" data-act="extensions"><span>Расширения</span></button>
+        <button class="mi" data-act="settings"><span>Настройки</span></button>
+        <button class="mi" data-act="about"><span>О браузере</span></button>
+        <button class="mi" data-act="devtools"><span>Инструменты разработчика</span><kbd>F12</kbd></button>
+        <button class="mi danger" data-act="quit"><span>Выход</span><kbd>Alt+F4</kbd></button>
+      </div>
+    </section>
+  </main>
+
+  <script src="themes.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>

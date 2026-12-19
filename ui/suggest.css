@@ -1,0 +1,75 @@
+:root {
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
+  font-size: 12.5px;
+  color: var(--text);
+  user-select: none;
+}
+
+.card {
+  margin: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  background: linear-gradient(180deg, var(--panel-2, #16211d), var(--panel, #111a17));
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+  overflow: hidden;
+}
+
+.si {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  cursor: default;
+  transition: background .1s;
+}
+
+.si:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+.si.on, .si.on:hover { background: color-mix(in srgb, var(--accent) 17%, transparent); }
+
+.si .ico {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--text-dim);
+}
+
+.si .ico svg { width: 16px; height: 16px; }
+.si.on .ico { color: var(--accent); }
+
+.si .txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.si .txt b {
+  color: var(--accent-hi, var(--accent));
+  font-weight: 600;
+}
+
+.si .sub {
+  flex: 0 0 auto;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim, #8fa6a0);
+  font-size: 10.5px;
+}

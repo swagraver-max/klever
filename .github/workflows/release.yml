@@ -1,0 +1,58 @@
+name: Build Klever Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download Electron binary
+        run: node node_modules/electron/install.js
+
+      - name: Package Klever portable
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'klever-dist\Klever'
+          if (Test-Path (Split-Path $stage)) { Remove-Item (Split-Path $stage) -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          robocopy 'node_modules\electron\dist' $stage /E /NFL /NDL /NJH /NJS /NP | Out-Null
+          Move-Item (Join-Path $stage 'electron.exe') (Join-Path $stage 'Klever.exe') -Force
+          $app = Join-Path $stage 'resources\app'
+          New-Item -ItemType Directory -Path $app -Force | Out-Null
+          $skip = @('node_modules', '.git', '.github', 'dist', 'Исходники Setup')
+          Get-ChildItem -Force | Where-Object { $skip -notcontains $_.Name } | ForEach-Object {
+            Copy-Item $_.FullName $app -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path (Join-Path $app 'node_modules') -Force | Out-Null
+          Copy-Item 'node_modules\sherpa-onnx-node' (Join-Path $app 'node_modules\sherpa-onnx-node') -Recurse -Force
+          Copy-Item 'node_modules\sherpa-onnx-win-x64' (Join-Path $app 'node_modules\sherpa-onnx-win-x64') -Recurse -Force
+          New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
+          tar.exe -a -c -f 'dist\Klever-win64.zip' -C (Split-Path $stage) Klever
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Klever-win64
+          path: dist/Klever-win64.zip
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Klever-win64.zip

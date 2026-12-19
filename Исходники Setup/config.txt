@@ -1,0 +1,4 @@
+# Ссылка на готовый архив браузера Клевер (Klever-win64.zip) в GitHub Releases.
+# Если строка URL пустая или ссылка недоступна, Setup возьмёт файл Klever-win64.zip
+# из папки рядом с Setup.exe.
+URL=https://github.com/swagraver-max/klever/releases/latest/download/Klever-win64.zip

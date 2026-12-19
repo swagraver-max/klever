@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>Настройки</title>
+<link rel="stylesheet" href="settings.css" />
+<link rel="stylesheet" href="themes.css" />
+</head>
+<body>
+  <div class="bg"></div>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="logo">
+        <svg viewBox="0 0 32 32"><defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--accent-hi)"/><stop offset="55%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent-2)"/>
+          </linearGradient></defs>
+          <g fill="url(#g)">
+            <circle cx="11.2" cy="11.2" r="5.8"/><circle cx="20.8" cy="11.2" r="5.8"/>
+            <circle cx="11.2" cy="20.8" r="5.8"/><circle cx="20.8" cy="20.8" r="5.8"/>
+            <rect x="14.85" y="18.5" width="2.3" height="11.5" rx="1.15"/>
+          </g>
+        </svg>
+        <div>
+          <h1>Настройки</h1>
+          <p class="sub">Клевер 1.0 · движок Chromium</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="on" data-tab="optimize">Оптимизация</button>
+      <button data-tab="import">Импорт данных</button>
+      <button data-tab="bookmarks">Закладки <span class="cnt" id="cntBookmarks">0</span></button>
+      <button data-tab="history">История <span class="cnt" id="cntHistory">0</span></button>
+      <button data-tab="passwords">Пароли <span class="cnt" id="cntPasswords">0</span></button>
+    </nav>
+
+    <!-- ───────────── оптимизация ───────────── -->
+    <section class="panel" data-panel="optimize">
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Режим оптимизации</h2>
+            <p class="lead">Когда открыто много вкладок, Клевер выгружает из памяти те, что давно бездействуют. Вкладка остаётся на панели — с пунктирной рамкой и значком сна, — а при нажатии снова загружается.</p>
+          </div>
+          <label class="switch" title="Включить / выключить режим оптимизации">
+            <input type="checkbox" id="optEnabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="stTabs">0</b><span>открыто вкладок</span></div>
+          <div class="stat accent"><b id="stSleep">0</b><span>спят сейчас</span></div>
+          <div class="stat"><b id="stMem">—</b><span id="stMemLbl">память сейчас</span></div>
+          <div class="stat"><b id="stSlept">0</b><span>усыплено за сеанс</span></div>
+        </div>
+      </div>
+
+      <div class="card" id="optDetails">
+        <h3>Правила сна вкладок</h3>
+        <div class="field">
+          <div class="field-text">
+            <b>Время бездействия</b>
+            <span>Сколько минут вкладка должна быть неактивной</span>
+          </div>
+          <div class="seg" data-key="optimizeAfterMin">
+            <button data-val="1">1 мин</button>
+            <button data-val="5">5 мин</button>
+            <button data-val="15">15 мин</button>
+            <button data-val="30">30 мин</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-text">
+            <b>Если открыто вкладок больше</b>
+            <span>При меньшем числе вкладок оптимизация не вмешивается</span>
+          </div>
+          <div class="seg" data-key="optimizeMinTabs">
+            <button data-val="3">3</button>
+            <button data-val="5">5</button>
+            <button data-val="8">8</button>
+            <button data-val="10">10</button>
+          </div>
+        </div>
+        <p class="note" id="ruleNote"></p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Контроль памяти</h2>
+            <p class="lead">Клевер следит за тем, сколько оперативной памяти занимают все его процессы. Если расход выше лимита, самые старые фоновые вкладки автоматически усыпляются, пока память не вернётся в бюджет. Активная вкладка остаётся в памяти.</p>
+          </div>
+          <label class="switch" title="Включить / выключить контроль памяти">
+            <input type="checkbox" id="memEnabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="field">
+          <div class="field-text">
+            <b>Лимит памяти</b>
+            <span>Порог, после которого фоновые вкладки выгружаются из памяти</span>
+          </div>
+          <div class="seg" data-key="memLimitMb">
+            <button data-val="350">350 МБ</button>
+            <button data-val="500">500 МБ</button>
+            <button data-val="750">750 МБ</button>
+            <button data-val="1000">1 ГБ</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-text">
+            <b>Освободить память сейчас</b>
+            <span>Усыпить все фоновые вкладки, не дожидаясь лимита</span>
+          </div>
+          <button class="btn ghost" id="freeMemBtn">Усыпить фоновые вкладки</button>
+        </div>
+        <p class="note" id="memNote"></p>
+      </div>
+
+      <div class="card">
+        <h3>Как это работает</h3>
+        <ul class="benefits">
+          <li><b>Меньше памяти.</b> Спящая вкладка освобождает десятки и сотни мегабайт ОЗУ.</li>
+          <li><b>Лимит памяти.</b> Когда общий расход процессов превышает выбранный порог, Клевер сам усыпляет самые старые фоновые вкладки.</li>
+          <li><b>Свёрнутое окно.</b> При сворачивании Клевера все фоновые вкладки сразу усыпляются.</li>
+          <li><b>Браузер быстрее.</b> Меньше фоновых процессов — интерфейс и сайты работают отзывчивее.</li>
+          <li><b>Ничего не теряется.</b> Вкладка остаётся на своём месте, а при клике страница загружается заново.</li>
+          <li><b>Активная вкладка не засыпает</b> никогда — оптимизация трогает только фоновые.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────── импорт ───────────── -->
+    <section class="panel" data-panel="import" hidden>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Перенос данных из других браузеров</h2>
+            <p class="lead">Клевер сам находит установленные браузеры на этом компьютере. Выберите профиль и нажмите «Импортировать» — закладки, история, куки и пароли переедут в Клевер.</p>
+          </div>
+          <button class="btn ghost" id="rescan">Найти заново</button>
+        </div>
+        <div id="browsers" class="browsers"></div>
+      </div>
+
+      <div class="card">
+        <h3>Импорт из файлов</h3>
+        <div class="files">
+          <div class="filebox">
+            <b>Пароли (.csv)</b>
+            <span>В Chrome или Edge откройте <code>chrome://password-manager/settings</code> → «Экспортировать пароли» и выберите полученный CSV. Пароли шифруются AES-256-GCM, ключ защищён Windows DPAPI.</span>
+            <label class="btn ghost">Выбрать CSV-файл<input type="file" id="csvFile" accept=".csv,text/csv" hidden /></label>
+            <p class="file-result" id="csvResult" hidden></p>
+          </div>
+          <div class="filebox">
+            <b>Куки (cookies.txt)</b>
+            <span>Файл формата Netscape (columns.txt): например, из расширения «Get cookies.txt» или экспорта другого браузера.</span>
+            <label class="btn ghost">Выбрать cookies.txt<input type="file" id="cookiesFile" accept=".txt,text/plain" hidden /></label>
+            <p class="file-result" id="cookiesResult" hidden></p>
+          </div>
+        </div>
+        <p class="note">Современные Chrome и Edge (версии 127+) шифруют куки и пароли привязкой к устройству (v20) — прочитать их из другой программы нельзя по задумке Google. Закладки и история импортируются напрямую, пароли — через экспорт в CSV, а старые хранилища (v10) читаются автоматически.</p>
+      </div>
+    </section>
+
+    <!-- ───────────── закладки ───────────── -->
+    <section class="panel" data-panel="bookmarks" hidden>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Закладки</h2>
+            <p class="lead">Показываются на панели под адресной строкой. Закладки из других браузеров появляются здесь после импорта.</p>
+          </div>
+          <button class="btn danger-ghost" id="clearBookmarks">Очистить все</button>
+        </div>
+        <div class="list" id="bookmarkList"></div>
+      </div>
+    </section>
+
+    <!-- ───────────── история ───────────── -->
+    <section class="panel" data-panel="history" hidden>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>История</h2>
+            <p class="lead">Последние посещённые страницы (до 5000 записей, показываются 300 последних).</p>
+          </div>
+          <button class="btn danger-ghost" id="clearHistory">Очистить всё</button>
+        </div>
+        <div class="list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- ───────────── пароли ───────────── -->
+    <section class="panel" data-panel="passwords" hidden>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Пароли</h2>
+            <p class="lead">Пароли шифруются алгоритмом AES-256-GCM случайным ключом, а сам ключ защищён Windows DPAPI. Данные не покидают этот компьютер, пароли подставляются на сайтах автоматически при входе.</p>
+          </div>
+          <button class="btn danger-ghost" id="clearPasswords">Удалить все</button>
+        </div>
+        <div class="list" id="passwordList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="themes.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

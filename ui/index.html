@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>Клевер</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="themes.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- ───────────── titlebar / tabs ───────────── -->
+    <header class="titlebar">
+      <div class="drag-layer"></div>
+      <div class="brand" title="Клевер">
+        <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true">
+          <defs>
+            <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--accent-hi)" />
+              <stop offset="100%" stop-color="var(--accent-2)" />
+            </linearGradient>
+          </defs>
+          <g fill="url(#leafGrad)">
+            <circle cx="11.4" cy="11.4" r="5.6" />
+            <circle cx="20.6" cy="11.4" r="5.6" />
+            <circle cx="11.4" cy="20.6" r="5.6" />
+            <circle cx="20.6" cy="20.6" r="5.6" />
+            <rect x="14.9" y="18" width="2.2" height="11" rx="1.1" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="tabstrip" id="tabstrip"></div>
+
+      <button class="newtab" id="newtabBtn" title="Новая вкладка (Ctrl+T)">
+        <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="spacer"></div>
+
+      <div class="wincontrols">
+        <button class="wc" id="minBtn" title="Свернуть">
+          <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="wc" id="maxBtn" title="Развернуть">
+          <svg viewBox="0 0 12 12" class="ico-max"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          <svg viewBox="0 0 12 12" class="ico-restore"><rect x="2" y="3.6" width="6.2" height="6.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4.2 3.4V2.6c0-.4.3-.6.6-.6h4.4c.4 0 .6.2.6.6v4.4c0 .3-.2.6-.6.6h-.8" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+        </button>
+        <button class="wc wc-close" id="closeBtn" title="Закрыть">
+          <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ───────────── toolbar ───────────── -->
+    <div class="toolbar">
+      <div class="navbtns">
+        <button class="nbtn" id="backBtn" title="Назад (Alt+←)" disabled>
+          <svg viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="nbtn" id="fwdBtn" title="Вперёд (Alt+→)" disabled>
+          <svg viewBox="0 0 20 20"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="nbtn" id="reloadBtn" title="Обновить (Ctrl+R)">
+          <svg viewBox="0 0 20 20" class="ico-reload"><path d="M15.2 8.2A5.6 5.6 0 1 0 16 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.6 4.4v3.9h-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 20 20" class="ico-stop"><rect x="6" y="6" width="8" height="8" rx="1.6" fill="currentColor"/></svg>
+        </button>
+        <button class="nbtn" id="homeBtn" title="Домой">
+          <svg viewBox="0 0 20 20"><path d="M4 9.4l6-5.2 6 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9.2V15c0 .5.4.9.9.9h6.9c.5 0 .9-.4.9-.9V9.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="omnibox" id="omnibox">
+        <span class="ob-icon" id="obIcon">
+          <svg viewBox="0 0 20 20" class="ico-search"><circle cx="9" cy="9" r="4.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.6 12.6L16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 20 20" class="ico-lock"><rect x="4.6" y="8.6" width="10.8" height="7.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.2 8.4V6.8a2.8 2.8 0 0 1 5.6 0v1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </span>
+        <input id="urlInput" type="text" spellcheck="false" autocomplete="off"
+               placeholder="Поиск или адрес сайта" />
+        <span class="ob-hint" id="obHint">Enter</span>
+      </div>
+
+      <div class="actions">
+        <button class="abtn dlbtn" id="dlBtn" title="Загрузки (Ctrl+J)">
+          <span class="dl-ring"></span>
+          <svg viewBox="0 0 20 20"><path d="M10 3.4v9.2M6.2 9.2L10 13l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15.6h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span class="dl-badge" id="dlBadge" hidden>0</span>
+        </button>
+        <button class="abtn" id="extBtn" title="Расширения и стили сайтов">
+          <svg viewBox="0 0 20 20"><path d="M8.2 3.2a1.7 1.7 0 0 1 3.4 0V4h2.6a1.2 1.2 0 0 1 1.2 1.2v2.6h-.8a1.7 1.7 0 0 0 0 3.4h.8v3.6a1.2 1.2 0 0 1-1.2 1.2h-3.6v-.8a1.7 1.7 0 0 0-3.4 0v.8H4.6a1.2 1.2 0 0 1-1.2-1.2v-2.6h.8a1.7 1.7 0 0 0 0-3.4h-.8V5.2A1.2 1.2 0 0 1 4.6 4h3.6v-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="abtn" id="menuBtn" title="Меню">
+          <svg viewBox="0 0 20 20"><path d="M3.6 5.6h12.8M3.6 10h12.8M3.6 14.4h12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ───────────── bookmarks bar ───────────── -->
+    <div class="bookmarkbar" id="bookmarkbar" hidden>
+      <div class="bm-list" id="bmList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="themes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

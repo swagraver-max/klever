@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>Расширения</title>
+<link rel="stylesheet" href="extensions.css" />
+<link rel="stylesheet" href="themes.css" />
+</head>
+<body>
+  <div class="bg"></div>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="logo">
+        <svg viewBox="0 0 32 32"><defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--accent-hi)"/><stop offset="55%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent-2)"/>
+          </linearGradient>
+        </defs>
+        <g fill="url(#g)">
+          <circle cx="11.2" cy="11.2" r="5.8"/><circle cx="20.8" cy="11.2" r="5.8"/>
+          <circle cx="11.2" cy="20.8" r="5.8"/><circle cx="20.8" cy="20.8" r="5.8"/>
+          <rect x="14.85" y="18.5" width="2.3" height="11.5" rx="1.15"/>
+        </g>
+        </svg>
+        <div>
+          <h1>Расширения</h1>
+          <p class="sub">Стили и расширения сайтов · Клевер 1.0</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="on" data-tab="css">
+        <svg viewBox="0 0 20 20"><path d="M7.3 3.2L4.5 16.8M12.7 3.2l-2.8 13.6M3 7.5h13.6M2.4 12.5H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Конструктор стилей CSS
+      </button>
+      <button data-tab="store">
+        <svg viewBox="0 0 20 20"><path d="M3.2 7.2h13.6l-1 8.1a1.4 1.4 0 0 1-1.4 1.2H5.6a1.4 1.4 0 0 1-1.4-1.2l-1-8.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 7.2V5.6a3 3 0 0 1 6 0v1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Chrome Web Store
+      </button>
+      <button data-tab="folder">
+        <svg viewBox="0 0 20 20"><path d="M8.2 3.2a1.7 1.7 0 0 1 3.4 0V4h2.6a1.2 1.2 0 0 1 1.2 1.2v2.6h-.8a1.7 1.7 0 0 0 0 3.4h.8v3.6a1.2 1.2 0 0 1-1.2 1.2h-3.6v-.8a1.7 1.7 0 0 0-3.4 0v.8H4.6a1.2 1.2 0 0 1-1.2-1.2v-2.6h.8a1.7 1.7 0 0 0 0-3.4h-.8V5.2A1.2 1.2 0 0 1 4.6 4h3.6v-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        Установленные <span class="cnt" id="cntFolders">0</span>
+      </button>
+    </nav>
+
+    <!-- ───────────── конструктор стилей ───────────── -->
+    <section class="panel" data-panel="css">
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2 id="editorTitle">Новый стиль для сайта</h2>
+            <p class="lead">Вставьте CSS — он применится к открытому сайту сразу, без перезагрузки. Укажите сайт (например, <code>example.com</code> или <code>*.ozon.ru</code>), несколько адресов — через запятую, или <code>*</code> для всех сайтов.</p>
+          </div>
+        </div>
+
+        <div class="form">
+          <label class="field">
+            <span>Название</span>
+            <input type="text" id="ruleName" placeholder="Например, «Тёмная тема сайта»" maxlength="120" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>Сайты</span>
+            <input type="text" id="ruleSites" placeholder="example.com, *.ozon.ru, *" spellcheck="false" autocomplete="off" />
+          </label>
+          <label class="field wide">
+            <span>CSS-код</span>
+            <textarea id="ruleCss" spellcheck="false" placeholder="body { background: #101418 !important; color: #e6edf3 !important; }&#10;a { color: #3ce39a !important; }" rows="9"></textarea>
+          </label>
+        </div>
+
+        <div class="open-sites">
+          <span class="os-label">Открытые сайты:</span>
+          <div class="os-chips" id="openSites"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="applyRule">Применить стиль</button>
+          <button class="btn ghost" id="pickCssFile">Загрузить .css-файл…</button>
+          <input type="file" id="cssFileInput" accept=".css,text/css" hidden />
+          <button class="btn ghost" id="cancelEdit" hidden>Отмена</button>
+          <button class="btn ghost" id="clearEditor">Очистить поля</button>
+          <span class="save-hint" id="editorHint"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h3>Мои стили <span class="cnt" id="cntRules">0</span></h3>
+            <p class="lead">Каждый стиль включается и выключается отдельно. Изменения сразу применяются ко всем открытым вкладкам, а после перезапуска браузера применяются автоматически.</p>
+          </div>
+        </div>
+        <div class="list" id="rulesList"></div>
+      </div>
+
+      <div class="card soft">
+        <h3>Подсказки</h3>
+        <ul class="tips">
+          <li><code>body { background: #101418 !important; color: #e6edf3 !important; }</code> — тёмная страница</li>
+          <li><code>img, video { display: none !important; }</code> — скрыть картинки и видео</li>
+          <li><code>* { font-family: "Segoe UI", sans-serif !important; }</code> — единый шрифт</li>
+          <li>Несколько сайтов перечисляйте через запятую: <code>example.com, *.wikipedia.org</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────── Chrome Web Store ───────────── -->
+    <section class="panel" data-panel="store" hidden>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Установка из Chrome Web Store</h2>
+            <p class="lead">Вставьте ссылку на расширение из Chrome Web Store или его ID — Клевер скачает CRX прямо из магазина, распакует его и установит. Работают расширения, которые добавляют <code>content_scripts</code> (CSS и JS на сайтах); стили и скрипты применяются сразу, без перезагрузки.</p>
+          </div>
+        </div>
+
+        <div class="store-row">
+          <input type="text" id="storeInput" spellcheck="false" autocomplete="off"
+                 placeholder="https://chromewebstore.google.com/detail/…/ID или 32-символьный ID" />
+          <button class="btn primary" id="installStore">Установить</button>
+        </div>
+        <p class="note" id="storeNote" hidden></p>
+
+        <div class="store-links">
+          <button class="btn ghost small" id="openStore">Открыть Chrome Web Store</button>
+          <span class="save-hint">Нашли расширение — скопируйте ссылку из адресной строки и вставьте сюда</span>
+        </div>
+
+        <div class="card soft inner" style="margin-top:18px">
+          <h3>Что поддерживается</h3>
+          <ul class="tips">
+            <li><b>CSS и JS из content_scripts</b> — вставляются на сайты по маскам <code>matches</code>, включая <code>&lt;all_urls&gt;</code> и исключения <code>exclude_matches</code>.</li>
+            <li><b>Иконка, название, описание и версия</b> берутся из манифеста (с учётом локализации <code>_locales</code>).</li>
+            <li><b>Обновление</b> — вставьте ссылку на новую версию того же расширения, старая заменится.</li>
+            <li class="warn-li">Скрипты расширения работают в изолированном мире страницы и не конфликтуют с сайтом. Поддерживаются <code>chrome.storage</code>, <code>chrome.runtime</code> (сообщения и порты), <code>chrome.i18n</code>, <code>chrome.tabs</code>, <code>chrome.cookies</code>, <code>chrome.alarms</code>, <code>chrome.proxy</code> (настройки прокси) и <code>chrome.webRequest</code> (авторизация прокси). Фоновые <code>service_worker</code> и собственные всплывающие окна расширений (action.default_popup) запускаются.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── установленные расширения ───────────── -->
+    <section class="panel" data-panel="folder" hidden>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <h2>Установленные расширения</h2>
+            <p class="lead">Расширения из Chrome Web Store и из папок с <code>manifest.json</code> (manifest v2 или v3): CSS-файлы вставляются в страницы, JS-скрипты выполняются на сайтах, подходящих по <code>matches</code>. Расширение хранится в хранилище Клевера и работает после перезапуска.</p>
+          </div>
+          <button class="btn primary" id="installExt">Установить из папки…</button>
+        </div>
+        <p class="note" id="installNote" hidden></p>
+
+        <div class="folders" id="foldersList"></div>
+      </div>
+
+      <div class="card soft">
+        <h3>Как устроено расширение</h3>
+        <p class="lead">Создайте папку, положите в неё <code>manifest.json</code> и файл со стилями, затем нажмите «Установить из папки…» и выберите эту папку.</p>
+<pre>{
+  "manifest_version": 3,
+  "name": "Тёмная тема example.com",
+  "version": "1.0",
+  "description": "Мой стиль для сайта",
+  "content_scripts": [
+    {
+      "matches": ["*://*.example.com/*"],
+      "css": ["style.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}</pre>
+        <p class="note">Поле <code>js</code> можно не указывать — тогда расширение будет только со стилями. Маски сайтов — как в Chrome: <code>*://*.example.com/*</code>, <code>https://site.ru/page*</code>, <code>&lt;all_urls&gt;</code>. Если в папке нет manifest или файлов — Клевер покажет понятную ошибку.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="themes.js"></script>
+  <script src="extensions.js"></script>
+</body>
+</html>

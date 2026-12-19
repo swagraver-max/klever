@@ -1,0 +1,358 @@
+/* ───────────────────────────── темы Клевера ───────────────────────────── */
+:root,
+[data-theme="violet"] {
+  --accent: #b79bff;
+  --accent-2: #7c5cff;
+  --accent-hi: #e2d6ff;
+  --accent-ink: #160a33;
+  --accent-soft: rgba(183, 155, 255, .14);
+  --accent-line: rgba(183, 155, 255, .38);
+  --bg: #0b0814;
+  --chrome: #0f0a1c;
+  --panel: #171029;
+  --panel-2: #20173a;
+  --text: #f0ebff;
+  --text-dim: #a89dcc;
+  --dim: #a89dcc;
+  --muted: #857ba8;
+  --card: rgba(26, 19, 48, .78);
+  --glow-1: rgba(150, 110, 255, .13);
+  --glow-2: rgba(255, 110, 200, .08);
+
+  --mt-sky1: #0d0824;
+  --mt-sky2: #291156;
+  --mt-sky3: #612b98;
+  --mt-glow: #ff9ad5;
+  --mt-sun: #ffe2fb;
+  --mt-star: #f6edff;
+  --mt-aurora: #c084fc;
+  --mt-far1: #8f66cf;
+  --mt-far2: #52328c;
+  --mt-mid1: #6d4bb0;
+  --mt-mid2: #38236e;
+  --mt-mid-snow1: #f0e7ff;
+  --mt-mid-snow2: #b7a0e8;
+  --mt-rock1: #523c92;
+  --mt-rock2: #291a54;
+  --mt-snow1: #fdf9ff;
+  --mt-snow2: #ddd0f8;
+  --mt-snow3: #a38dd8;
+  --mt-fg1: #1c123b;
+  --mt-fg2: #090514;
+  --mt-fg-snow: #8672c4;
+  --mt-haze: #c79bf0;
+}
+
+[data-theme="emerald"] {
+  --accent: #3ce39a;
+  --accent-2: #17c98a;
+  --accent-hi: #9dffd6;
+  --accent-ink: #05261a;
+  --accent-soft: rgba(60, 227, 154, .14);
+  --accent-line: rgba(60, 227, 154, .35);
+  --bg: #080c0b;
+  --chrome: #0c1211;
+  --panel: #111a17;
+  --panel-2: #16211d;
+  --text: #e8f2ee;
+  --text-dim: #8fa6a0;
+  --dim: #8fa6a0;
+  --muted: #6f8a83;
+  --card: rgba(18, 29, 25, .78);
+  --glow-1: rgba(60, 227, 154, .10);
+  --glow-2: rgba(45, 155, 255, .08);
+
+  --mt-sky1: #04100f;
+  --mt-sky2: #0b2c2c;
+  --mt-sky3: #1f6d65;
+  --mt-glow: #6dffc4;
+  --mt-sun: #e8fff5;
+  --mt-star: #ecfff7;
+  --mt-aurora: #3ce39a;
+  --mt-far1: #45948a;
+  --mt-far2: #23595b;
+  --mt-mid1: #2d716c;
+  --mt-mid2: #143b40;
+  --mt-mid-snow1: #eafff6;
+  --mt-mid-snow2: #a2d8c7;
+  --mt-rock1: #225954;
+  --mt-rock2: #0e2d31;
+  --mt-snow1: #f7fffb;
+  --mt-snow2: #d0eee2;
+  --mt-snow3: #8cc3b2;
+  --mt-fg1: #0b2628;
+  --mt-fg2: #030e10;
+  --mt-fg-snow: #4a8c81;
+  --mt-haze: #8fe6cf;
+}
+
+[data-theme="ocean"] {
+  --accent: #5cc8ff;
+  --accent-2: #2f8fff;
+  --accent-hi: #b9e6ff;
+  --accent-ink: #04203a;
+  --accent-soft: rgba(92, 200, 255, .14);
+  --accent-line: rgba(92, 200, 255, .38);
+  --bg: #070d16;
+  --chrome: #0a1320;
+  --panel: #101c2e;
+  --panel-2: #16263e;
+  --text: #e9f3ff;
+  --text-dim: #8fa8c6;
+  --dim: #8fa8c6;
+  --muted: #6e87a8;
+  --card: rgba(18, 31, 52, .78);
+  --glow-1: rgba(70, 160, 255, .13);
+  --glow-2: rgba(120, 230, 255, .07);
+
+  --mt-sky1: #061024;
+  --mt-sky2: #0e2b5a;
+  --mt-sky3: #2b62a8;
+  --mt-glow: #8fd8ff;
+  --mt-sun: #f0faff;
+  --mt-star: #eef7ff;
+  --mt-aurora: #7fe8ff;
+  --mt-far1: #6398d8;
+  --mt-far2: #35599c;
+  --mt-mid1: #4374ba;
+  --mt-mid2: #1e3a6e;
+  --mt-mid-snow1: #eef7ff;
+  --mt-mid-snow2: #adc9f0;
+  --mt-rock1: #2f5a98;
+  --mt-rock2: #12284e;
+  --mt-snow1: #f8fcff;
+  --mt-snow2: #d2e4fa;
+  --mt-snow3: #8fb2e0;
+  --mt-fg1: #0e2344;
+  --mt-fg2: #040e20;
+  --mt-fg-snow: #5488c4;
+  --mt-haze: #9dccff;
+}
+
+[data-theme="sunset"] {
+  --accent: #ff9d5c;
+  --accent-2: #ff5f8f;
+  --accent-hi: #ffd0a8;
+  --accent-ink: #32130a;
+  --accent-soft: rgba(255, 157, 92, .14);
+  --accent-line: rgba(255, 157, 92, .40);
+  --bg: #120a0d;
+  --chrome: #180d12;
+  --panel: #22131b;
+  --panel-2: #2c1924;
+  --text: #fff0e9;
+  --text-dim: #c9a69c;
+  --dim: #c9a69c;
+  --muted: #a5847c;
+  --card: rgba(40, 22, 32, .78);
+  --glow-1: rgba(255, 120, 80, .13);
+  --glow-2: rgba(255, 70, 150, .09);
+
+  --mt-sky1: #170a20;
+  --mt-sky2: #571b48;
+  --mt-sky3: #c2476a;
+  --mt-glow: #ffb36b;
+  --mt-sun: #fff2d2;
+  --mt-star: #ffe9f0;
+  --mt-aurora: #ff8fa8;
+  --mt-far1: #c46383;
+  --mt-far2: #7c3560;
+  --mt-mid1: #914270;
+  --mt-mid2: #4c2048;
+  --mt-mid-snow1: #ffe9e2;
+  --mt-mid-snow2: #e2a9b8;
+  --mt-rock1: #6e305e;
+  --mt-rock2: #36173a;
+  --mt-snow1: #fff8f2;
+  --mt-snow2: #ffd9c9;
+  --mt-snow3: #d9969f;
+  --mt-fg1: #2b1232;
+  --mt-fg2: #0f0615;
+  --mt-fg-snow: #914f76;
+  --mt-haze: #ffb59e;
+}
+
+[data-theme="rose"] {
+  --accent: #ff8fc7;
+  --accent-2: #c56bff;
+  --accent-hi: #ffd0e8;
+  --accent-ink: #350d24;
+  --accent-soft: rgba(255, 143, 199, .14);
+  --accent-line: rgba(255, 143, 199, .40);
+  --bg: #100a12;
+  --chrome: #150d18;
+  --panel: #1f1223;
+  --panel-2: #29182e;
+  --text: #fff0f8;
+  --text-dim: #c6a3bb;
+  --dim: #c6a3bb;
+  --muted: #a28398;
+  --card: rgba(38, 22, 42, .78);
+  --glow-1: rgba(255, 130, 190, .13);
+  --glow-2: rgba(170, 110, 255, .09);
+
+  --mt-sky1: #1b0e2c;
+  --mt-sky2: #59245f;
+  --mt-sky3: #c46aa8;
+  --mt-glow: #ffb0d8;
+  --mt-sun: #fff0fa;
+  --mt-star: #ffeaf7;
+  --mt-aurora: #ff9fe0;
+  --mt-far1: #bd86d3;
+  --mt-far2: #7a4a9e;
+  --mt-mid1: #905ab6;
+  --mt-mid2: #4d2f72;
+  --mt-mid-snow1: #fff0fa;
+  --mt-mid-snow2: #e5b9e0;
+  --mt-rock1: #6d3f94;
+  --mt-rock2: #35204f;
+  --mt-snow1: #fffafd;
+  --mt-snow2: #f7d7ee;
+  --mt-snow3: #c79bd6;
+  --mt-fg1: #2b1845;
+  --mt-fg2: #100a1d;
+  --mt-fg-snow: #8d62b2;
+  --mt-haze: #f3b6e4;
+}
+
+[data-theme="midnight"] {
+  --accent: #8fb4ff;
+  --accent-2: #5f7dff;
+  --accent-hi: #c9d9ff;
+  --accent-ink: #081430;
+  --accent-soft: rgba(143, 180, 255, .14);
+  --accent-line: rgba(143, 180, 255, .38);
+  --bg: #06080f;
+  --chrome: #090c16;
+  --panel: #0e1322;
+  --panel-2: #141b30;
+  --text: #e9eeff;
+  --text-dim: #8c98bd;
+  --dim: #8c98bd;
+  --muted: #6c7899;
+  --card: rgba(16, 22, 42, .78);
+  --glow-1: rgba(110, 140, 255, .13);
+  --glow-2: rgba(80, 90, 200, .09);
+
+  --mt-sky1: #040714;
+  --mt-sky2: #0b1638;
+  --mt-sky3: #1f3a7a;
+  --mt-glow: #9fb8ff;
+  --mt-sun: #f2f6ff;
+  --mt-star: #ffffff;
+  --mt-aurora: #7d96ff;
+  --mt-far1: #566fb8;
+  --mt-far2: #2c3f7c;
+  --mt-mid1: #3d539b;
+  --mt-mid2: #1a2756;
+  --mt-mid-snow1: #eef2ff;
+  --mt-mid-snow2: #a9b8e8;
+  --mt-rock1: #2a3d80;
+  --mt-rock2: #101a42;
+  --mt-snow1: #fafcff;
+  --mt-snow2: #d4ddfb;
+  --mt-snow3: #8f9fdc;
+  --mt-fg1: #0d1740;
+  --mt-fg2: #040920;
+  --mt-fg-snow: #4d60a8;
+  --mt-haze: #9db4ff;
+}
+
+[data-theme="gold"] {
+  --accent: #ffcc66;
+  --accent-2: #ff9f43;
+  --accent-hi: #ffe9b8;
+  --accent-ink: #2e1c04;
+  --accent-soft: rgba(255, 204, 102, .13);
+  --accent-line: rgba(255, 204, 102, .38);
+  --bg: #110d07;
+  --chrome: #16110a;
+  --panel: #20190e;
+  --panel-2: #2a2114;
+  --text: #fff4e0;
+  --text-dim: #c2ab88;
+  --dim: #c2ab88;
+  --muted: #9c8a6e;
+  --card: rgba(38, 30, 18, .78);
+  --glow-1: rgba(255, 190, 80, .12);
+  --glow-2: rgba(255, 120, 60, .08);
+
+  --mt-sky1: #180f16;
+  --mt-sky2: #492220;
+  --mt-sky3: #a8522e;
+  --mt-glow: #ffc36b;
+  --mt-sun: #fff3d6;
+  --mt-star: #ffeed6;
+  --mt-aurora: #ffb066;
+  --mt-far1: #b8774d;
+  --mt-far2: #70412f;
+  --mt-mid1: #8d5238;
+  --mt-mid2: #47261f;
+  --mt-mid-snow1: #fff0dc;
+  --mt-mid-snow2: #e0b99a;
+  --mt-rock1: #6e3d2c;
+  --mt-rock2: #351c18;
+  --mt-snow1: #fffaf0;
+  --mt-snow2: #f4ddc2;
+  --mt-snow3: #c49a7e;
+  --mt-fg1: #2b1815;
+  --mt-fg2: #0f0807;
+  --mt-fg-snow: #8d5d44;
+  --mt-haze: #ffc999;
+}
+
+[data-theme="crimson"] {
+  --accent: #ff6b81;
+  --accent-2: #e0384f;
+  --accent-hi: #ffb3bf;
+  --accent-ink: #31060e;
+  --accent-soft: rgba(255, 107, 129, .14);
+  --accent-line: rgba(255, 107, 129, .40);
+  --bg: #10070a;
+  --chrome: #15090d;
+  --panel: #1f0e14;
+  --panel-2: #2a131b;
+  --text: #ffecef;
+  --text-dim: #c69ca4;
+  --dim: #c69ca4;
+  --muted: #a17c84;
+  --card: rgba(38, 18, 26, .78);
+  --glow-1: rgba(255, 80, 100, .13);
+  --glow-2: rgba(200, 40, 80, .09);
+
+  --mt-sky1: #13060f;
+  --mt-sky2: #3a0e29;
+  --mt-sky3: #881e44;
+  --mt-glow: #ff6f8f;
+  --mt-sun: #ffe0e6;
+  --mt-star: #ffe9ee;
+  --mt-aurora: #ff6f8f;
+  --mt-far1: #a5486b;
+  --mt-far2: #64233f;
+  --mt-mid1: #822f52;
+  --mt-mid2: #401428;
+  --mt-mid-snow1: #ffe8ec;
+  --mt-mid-snow2: #e0a3b3;
+  --mt-rock1: #63203f;
+  --mt-rock2: #2f0c1e;
+  --mt-snow1: #fff7f8;
+  --mt-snow2: #f6cfd6;
+  --mt-snow3: #c98b9e;
+  --mt-fg1: #270b1b;
+  --mt-fg2: #0d0409;
+  --mt-fg-snow: #87395e;
+  --mt-haze: #ff9db0;
+}
+
+/* Полосы прокрутки на страницах Клевера скрыты (прокрутка колесом и клавишами работает) */
+html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
