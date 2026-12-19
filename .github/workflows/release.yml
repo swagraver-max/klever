@@ -44,8 +44,7 @@ jobs:
           Copy-Item 'node_modules\sherpa-onnx-node' (Join-Path $app 'node_modules\sherpa-onnx-node') -Recurse -Force
           Copy-Item 'node_modules\sherpa-onnx-win-x64' (Join-Path $app 'node_modules\sherpa-onnx-win-x64') -Recurse -Force
           New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
-          & (Join-Path $env:SystemRoot 'System32\tar.exe') -a -c -f 'dist\Klever-win64.zip' -C (Split-Path $stage) Klever
-          if ($LASTEXITCODE -ne 0) { throw "tar failed with exit code $LASTEXITCODE" }
+          Compress-Archive -Path $stage -DestinationPath 'dist\Klever-win64.zip' -CompressionLevel Optimal -Force
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
