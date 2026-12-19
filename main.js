@@ -12,16 +12,19 @@ const importer = require('./importer');
 const voice = require('./voice');
 const extensions = require('./extensions');
 const suggest = require('./suggest');
+const updater = require('./updater');
 const THEMES = require('./ui/themes.js');
 
 const ROOT = __dirname;
 const NEWTAB = 'klever://newtab';
 const ONBOARDING = 'klever://onboarding';
+const PLANS = 'klever://plans';
 const ABOUT = 'klever://about';
 const SETTINGS = 'klever://settings';
 const EXTENSIONS = 'klever://extensions';
 const NEWTAB_FILE = path.join(ROOT, 'ui', 'newtab.html');
 const ONBOARDING_FILE = path.join(ROOT, 'ui', 'onboarding.html');
+const PLANS_FILE = path.join(ROOT, 'ui', 'plans.html');
 const ABOUT_FILE = path.join(ROOT, 'ui', 'about.html');
 const SETTINGS_FILE = path.join(ROOT, 'ui', 'settings.html');
 const EXTENSIONS_FILE = path.join(ROOT, 'ui', 'extensions.html');
@@ -44,6 +47,16 @@ const ONBOARDING_PROVIDERS = {
   github: 'https://github.com/login'
 };
 const onboardingVersion = () => String(app.getVersion() || '1.0.0');
+const SUBSCRIPTION_TIERS = {
+  free: { id: 'free', name: 'Free' },
+  plus: { id: 'plus', name: 'Клевер Плюс' },
+  pro: { id: 'pro', name: 'Клевер Плюс Про' }
+};
+function normalizeSubscription(raw) {
+  const tier = raw && typeof raw === 'object' && SUBSCRIPTION_TIERS[raw.tier] ? raw.tier : 'free';
+  const at = raw && typeof raw === 'object' ? Number(raw.activatedAt) : 0;
+  return { tier, activatedAt: Number.isFinite(at) && at > 0 ? at : 0 };
+}
 
 let win = null;
 let chromeHeight = CHROME_FALLBACK;
@@ -66,6 +79,8 @@ let extPageShownAt = 0;
 let menuReturnId = null;
 let menuWin = null;
 let menuShownAt = 0;
+let updateController = null;
+let updateCheckTimer = null;
 let optimizeTimer = null;
 let sleptTotal = 0;
 let voiceSession = null;
@@ -140,6 +155,7 @@ let data = {
   bounds: null,
   maximized: false,
   onboarding: { version: '', done: false, completedAt: 0, provider: '' },
+  subscription: { tier: 'free', activatedAt: 0 },
   settings: {
     optimize: true,
     optimizeAfterMin: 5,
@@ -199,6 +215,7 @@ function loadData() {
   if (!data.onboarding || typeof data.onboarding !== 'object' || Array.isArray(data.onboarding)) {
     data.onboarding = { version: '', done: false, completedAt: 0, provider: '' };
   }
+  data.subscription = normalizeSubscription(data.subscription);
   migrateSecrets();
 }
 
@@ -266,13 +283,14 @@ function activeTab() {
 }
 
 function isInternalUrl(url) {
-  if (url === NEWTAB || url === ONBOARDING || url === ABOUT || url === SETTINGS || url === EXTENSIONS || url === DOWNLOADS || url === MENU) return true;
-  return /\/ui\/(newtab|onboarding|about|settings|extensions|downloads|menu)\.html/.test(url || '');
+  if (url === NEWTAB || url === ONBOARDING || url === PLANS || url === ABOUT || url === SETTINGS || url === EXTENSIONS || url === DOWNLOADS || url === MENU) return true;
+  return /\/ui\/(newtab|onboarding|plans|about|settings|extensions|downloads|menu)\.html/.test(url || '');
 }
 
 function restoreTarget(url) {
   if (url === NEWTAB || /\/ui\/newtab\.html/.test(url || '')) return NEWTAB;
   if (url === ONBOARDING || /\/ui\/onboarding\.html/.test(url || '')) return ONBOARDING;
+  if (url === PLANS || /\/ui\/plans\.html/.test(url || '')) return PLANS;
   if (url === ABOUT || /\/ui\/about\.html/.test(url || '')) return ABOUT;
   if (url === SETTINGS || /\/ui\/settings\.html/.test(url || '')) return SETTINGS;
   if (url === EXTENSIONS || /\/ui\/extensions\.html/.test(url || '')) return EXTENSIONS;
@@ -284,6 +302,7 @@ function restoreTarget(url) {
 function defaultTitle(url) {
   if (url === NEWTAB || /\/ui\/newtab\.html/.test(url || '')) return 'Новая вкладка';
   if (url === ONBOARDING || /\/ui\/onboarding\.html/.test(url || '')) return 'Настройка Клевера';
+  if (url === PLANS || /\/ui\/plans\.html/.test(url || '')) return 'Клевер Плюс';
   if (url === ABOUT || /\/ui\/about\.html/.test(url || '')) return 'О браузере';
   if (url === SETTINGS || /\/ui\/settings\.html/.test(url || '')) return 'Настройки';
   if (url === EXTENSIONS || /\/ui\/extensions\.html/.test(url || '')) return 'Расширения';
@@ -362,13 +381,15 @@ const FAVICONS = {
   settings: svgIcon('<circle cx="16" cy="16" r="3.2" fill="none" stroke="#9fb8b1" stroke-width="1.8"/><path d="M16 7.2v2.6M16 22.2v2.6M7.2 16h2.6M22.2 16h2.6M9.8 9.8l1.8 1.8M20.4 20.4l1.8 1.8M22.2 9.8l-1.8 1.8M11.6 20.4l-1.8 1.8" stroke="#9fb8b1" stroke-width="1.8" stroke-linecap="round"/>'),
   about: svgIcon('<circle cx="16" cy="16" r="8.6" fill="none" stroke="#9fb8b1" stroke-width="1.8"/><path d="M16 14.4v6.2" stroke="#9fb8b1" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="10.8" r="1.2" fill="#9fb8b1"/>'),
   downloads: svgIcon('<path d="M16 7.4v10.2M11.4 13.4L16 18l4.6-4.6" fill="none" stroke="#9fb8b1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.4 22.8h15.2" stroke="#9fb8b1" stroke-width="2" stroke-linecap="round"/>'),
-  menu: svgIcon('<path d="M8.4 10.4h15.2M8.4 16h15.2M8.4 21.6h15.2" stroke="#9fb8b1" stroke-width="2.2" stroke-linecap="round"/>')
+  menu: svgIcon('<path d="M8.4 10.4h15.2M8.4 16h15.2M8.4 21.6h15.2" stroke="#9fb8b1" stroke-width="2.2" stroke-linecap="round"/>'),
+  plans: svgIcon('<path d="M16 7.4l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z" fill="none" stroke="#ffd166" stroke-width="1.7" stroke-linejoin="round"/>')
 };
 
 function faviconForUrl(url) {
   const u = String(url || '');
   if (u === NEWTAB || /\/ui\/newtab\.html/.test(u)) return FAVICONS.klever;
   if (u === ONBOARDING || /\/ui\/onboarding\.html/.test(u)) return FAVICONS.klever;
+  if (u === PLANS || /\/ui\/plans\.html/.test(u)) return FAVICONS.plans;
   if (u === ABOUT || /\/ui\/about\.html/.test(u)) return FAVICONS.about;
   if (u === SETTINGS || /\/ui\/settings\.html/.test(u)) return FAVICONS.settings;
   if (u === EXTENSIONS || /\/ui\/extensions\.html/.test(u)) return FAVICONS.extensions;
@@ -380,6 +401,7 @@ function faviconForUrl(url) {
 function loadInto(wc, url, tab) {
   if (url === NEWTAB) wc.loadFile(NEWTAB_FILE).catch(() => {});
   else if (url === ONBOARDING) wc.loadFile(ONBOARDING_FILE).catch(() => {});
+  else if (url === PLANS) wc.loadFile(PLANS_FILE).catch(() => {});
   else if (url === ABOUT) wc.loadFile(ABOUT_FILE).catch(() => {});
   else if (url === SETTINGS) wc.loadFile(SETTINGS_FILE).catch(() => {});
   else if (url === EXTENSIONS) {
@@ -2432,6 +2454,105 @@ ipcMain.handle('onboarding:finish', (e, payload) => {
   return { ok: true, provider: provider || 'skip' };
 });
 
+/* ---------------------------------------------------- subscription plans */
+
+function subscriptionState() {
+  data.subscription = normalizeSubscription(data.subscription);
+  const sub = data.subscription;
+  return {
+    tier: sub.tier,
+    name: (SUBSCRIPTION_TIERS[sub.tier] || SUBSCRIPTION_TIERS.free).name,
+    activatedAt: sub.activatedAt,
+    version: app.getVersion()
+  };
+}
+
+ipcMain.handle('plans:state', (e) => (isInternalSender(e) ? subscriptionState() : null));
+
+ipcMain.handle('plans:set', (e, tier) => {
+  if (!isInternalSender(e)) return null;
+  const next = typeof tier === 'string' && SUBSCRIPTION_TIERS[tier] ? tier : '';
+  if (!next) return { ok: false, error: 'Неизвестный тариф' };
+  data.subscription = { tier: next, activatedAt: Date.now() };
+  saveData();
+  const state = subscriptionState();
+  if (menuWin && !menuWin.isDestroyed()) menuWin.webContents.send('plans:update', state);
+  return { ok: true, ...state };
+});
+
+/* ---------------------------------------------------------- auto-update */
+
+function updateStatePayload() {
+  if (updateController) return updateController.getState();
+  return {
+    status: 'idle',
+    currentVersion: app.getVersion(),
+    latestVersion: '',
+    releaseUrl: '',
+    notes: '',
+    publishedAt: '',
+    progress: 0,
+    downloadedBytes: 0,
+    totalBytes: 0,
+    error: '',
+    assetName: '',
+    checkedAt: 0,
+    canInstall: !!app.isPackaged
+  };
+}
+
+function broadcastUpdateState(state) {
+  const payload = state || updateStatePayload();
+  if (menuWin && !menuWin.isDestroyed()) menuWin.webContents.send('update:state', payload);
+  for (const t of tabs) {
+    if (t.hibernated || !t.view) continue;
+    try {
+      const u = t.view.webContents.getURL();
+      if (/\/ui\/(plans|about|menu)\.html/.test(u)) t.view.webContents.send('update:state', payload);
+    } catch { /* ignore */ }
+  }
+}
+
+function initUpdater() {
+  try {
+    updateController = new updater.UpdateController({
+      currentVersion: app.getVersion(),
+      isPackaged: app.isPackaged,
+      execPath: process.execPath,
+      appPath: app.getAppPath(),
+      onState: (state) => broadcastUpdateState(state)
+    });
+    setTimeout(() => {
+      if (updateController) updateController.check({ auto: true }).catch(() => {});
+    }, 3500);
+    updateCheckTimer = setInterval(() => {
+      if (updateController) updateController.check({ auto: true }).catch(() => {});
+    }, 4 * 60 * 60 * 1000);
+  } catch { /* ignore */ }
+}
+
+ipcMain.handle('update:state', (e) => (isInternalSender(e) ? updateStatePayload() : null));
+
+ipcMain.handle('update:check', async (e) => {
+  if (!isInternalSender(e)) return null;
+  if (!updateController) return updateStatePayload();
+  return updateController.check({ auto: false });
+});
+
+ipcMain.handle('update:install', async (e) => {
+  if (!isInternalSender(e)) return null;
+  if (!updateController) return { ok: false, error: 'Автообновление не инициализировано' };
+  const res = await updateController.install();
+  if (res && res.ok) {
+    broadcastUpdateState(updateController.getState());
+    setTimeout(() => {
+      quitting = true;
+      app.quit();
+    }, 900);
+  }
+  return res;
+});
+
 /* --------------------------------------------------------- internal pages */
 
 ipcMain.handle('internal:state', (e) => (isInternalSender(e) ? internalState() : null));
@@ -4193,19 +4314,23 @@ function openMenuWindow() {
   if (menuWin && !menuWin.isDestroyed()) { closeMenuWindow(); return; }
   const b = win.getContentBounds();
   const width = 620;
+  const height = 670;
   let x = b.x + b.width - width - 12;
   let y = b.y + chromeHeight + 6;
   try {
     const area = screen.getDisplayNearestPoint({ x, y }).workArea;
     x = Math.max(area.x + 8, Math.min(x, area.x + area.width - width - 8));
-    y = Math.max(area.y + 8, Math.min(y, area.y + area.height - 560));
+    y = Math.max(area.y + 8, Math.min(y, area.y + area.height - height - 8));
   } catch { /* ignore */ }
-  menuWin = new BrowserWindow({ width, height: 540, x, y, parent: win, frame: false,
+  menuWin = new BrowserWindow({ width, height, x, y, parent: win, frame: false,
     transparent: true, resizable: false, movable: false, skipTaskbar: true, show: false,
     hasShadow: false, backgroundColor: '#00000000',
     webPreferences: { preload: path.join(ROOT, 'preload-tab.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
   });
   menuShownAt = Date.now();
+  if (updateController && updateController.getState().status === 'idle') {
+    updateController.check({ auto: true }).catch(() => {});
+  }
   menuWin.loadFile(MENU_FILE);
   menuWin.once('ready-to-show', () => { if (menuWin && !menuWin.isDestroyed()) { menuWin.show(); menuWin.focus(); } });
   menuWin.on('blur', () => { if (Date.now() - menuShownAt > 350) closeMenuWindow(); });
@@ -4234,7 +4359,13 @@ ipcMain.on('menu:toggle', (e) => {
   if (win && !win.isDestroyed() && e.sender === win.webContents) openMenuWindow();
 });
 
-ipcMain.handle('menu:state', () => ({ engine: data.engine, theme: data.theme, background: data.background }));
+ipcMain.handle('menu:state', () => ({
+  engine: data.engine,
+  theme: data.theme,
+  background: data.background,
+  version: app.getVersion(),
+  plan: subscriptionState()
+}));
 ipcMain.handle('background:current', () => data.background || 'mountains');
 
 ipcMain.on('menu:tab-act', (e, rawAct) => {
@@ -4248,6 +4379,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
     else if (act === 'downloads') openDownloadsTab();
     else if (act === 'extensions') openExtensionsPage('folder', siteOfTab(activeTab()));
     else if (act === 'settings') createTab(SETTINGS, true);
+    else if (act === 'plans') createTab(PLANS, true);
     else if (act === 'about') createTab(ABOUT, true);
     else if (act === 'reload') activeTab()?.view?.webContents.reload();
     else if (act === 'devtools') activeTab()?.view?.webContents.toggleDevTools();
@@ -4274,7 +4406,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
   }
   if (act === 'quit') { quitting = true; app.quit(); return; }
 
-  const goTo = { downloads: DOWNLOADS, extensions: EXTENSIONS, settings: SETTINGS, about: ABOUT }[act];
+  const goTo = { downloads: DOWNLOADS, extensions: EXTENSIONS, settings: SETTINGS, plans: PLANS, about: ABOUT }[act];
   if (goTo) {
     if (goTo === EXTENSIONS) tab.site = siteOfTab(returnTabFor(tab));
     loadInto(tab.view.webContents, goTo, tab);
@@ -4846,6 +4978,7 @@ if (!single) {
     setupMediaPermissions();
     createWindow();
     syncExtBackgrounds();
+    initUpdater();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -4855,6 +4988,7 @@ if (!single) {
   app.on('before-quit', () => {
     quitting = true;
     clearInterval(optimizeTimer);
+    clearInterval(updateCheckTimer);
   });
 
   app.on('window-all-closed', () => {

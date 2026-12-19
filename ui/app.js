@@ -54,7 +54,7 @@ function isInternal(tab) {
   if (!tab) return true;
   if (isNewTab(tab)) return true;
   if (/^klever:\/\//.test(tab.url || '')) return true;
-  return /\/ui\/(onboarding|about|settings|extensions|downloads|menu)\.html/.test(tab.url);
+  return /\/ui\/(onboarding|plans|about|settings|extensions|downloads|menu)\.html/.test(tab.url);
 }
 
 function prettyUrl(tab) {
@@ -81,6 +81,7 @@ const SLEEP_ICON = 'data:image/svg+xml;base64,' + btoa(
 function tabLabel(tab) {
   if (isNewTab(tab)) return 'Новая вкладка';
   if (/\/ui\/onboarding\.html/.test(tab.url)) return 'Настройка Клевера';
+  if (/\/ui\/plans\.html/.test(tab.url)) return 'Клевер Плюс';
   if (/\/ui\/about\.html/.test(tab.url)) return 'О браузере';
   if (/\/ui\/settings\.html/.test(tab.url)) return 'Настройки';
   if (/\/ui\/extensions\.html/.test(tab.url)) return 'Расширения';

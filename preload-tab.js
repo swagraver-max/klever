@@ -48,13 +48,23 @@ if (isLocal) {
 
   contextBridge.exposeInMainWorld('kleverMenu', {
     state: () => ipcRenderer.invoke('menu:state'),
-    act: (action) => ipcRenderer.send('menu:tab-act', String(action || ''))
+    act: (action) => ipcRenderer.send('menu:tab-act', String(action || '')),
+    updateState: () => ipcRenderer.invoke('update:state'),
+    updateCheck: () => ipcRenderer.invoke('update:check'),
+    updateInstall: () => ipcRenderer.invoke('update:install'),
+    onUpdate: (cb) => { ipcRenderer.on('update:state', (_e, s) => cb(s)); },
+    onPlan: (cb) => { ipcRenderer.on('plans:update', (_e, s) => cb(s)); }
   });
 
   contextBridge.exposeInMainWorld('kleverOnboarding', {
     info: () => ipcRenderer.invoke('onboarding:info'),
     apply: (patch) => ipcRenderer.invoke('onboarding:apply', patch),
     finish: (payload) => ipcRenderer.invoke('onboarding:finish', payload)
+  });
+
+  contextBridge.exposeInMainWorld('kleverPlans', {
+    state: () => ipcRenderer.invoke('plans:state'),
+    set: (tier) => ipcRenderer.invoke('plans:set', String(tier || ''))
   });
 
   contextBridge.exposeInMainWorld('kleverInternal', {

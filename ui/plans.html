@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Клевер Плюс — тарифы</title>
+<link rel="stylesheet" href="themes.css" />
+<link rel="stylesheet" href="plans.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <defs>
+              <linearGradient id="planLeaf" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--accent-hi)" />
+                <stop offset="55%" stop-color="var(--accent)" />
+                <stop offset="100%" stop-color="var(--accent-2)" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#planLeaf)">
+              <circle cx="11.2" cy="11.2" r="5.8" /><circle cx="20.8" cy="11.2" r="5.8" />
+              <circle cx="11.2" cy="20.8" r="5.8" /><circle cx="20.8" cy="20.8" r="5.8" />
+              <rect x="14.85" y="18.5" width="2.3" height="11.5" rx="1.15" />
+            </g>
+          </svg>
+        </span>
+        <span class="brand-name">Клевер Плюс</span>
+        <span class="ver-pill" id="verPill">Клевер</span>
+      </div>
+
+      <div class="hero-row">
+        <div class="hero-copy">
+          <span class="eyebrow">Тарифы Клевера</span>
+          <h1>Больше возможностей —<br /><span class="grad">с Клевером Плюс</span></h1>
+          <p class="lead">Базовый браузер — бесплатно навсегда. Подписки открывают дополнительные возможности для ежедневной работы и для тех, кому нужно всё сразу.</p>
+        </div>
+        <div class="current-card" aria-live="polite">
+          <span class="current-label">Текущий тариф</span>
+          <strong id="currentPlan">Free</strong>
+          <small id="currentSince">Базовые возможности</small>
+        </div>
+      </div>
+    </header>
+
+    <div class="billing-row">
+      <div class="billing-toggle" role="group" aria-label="Период подписки">
+        <button type="button" class="period-btn is-on" data-period="month" aria-pressed="true">На месяц</button>
+        <button type="button" class="period-btn" data-period="year" aria-pressed="false">На год <span class="save">выгоднее</span></button>
+      </div>
+      <span class="billing-note">Цены демонстрационные — оплата пока не подключена.</span>
+    </div>
+
+    <section class="plans" id="plans" aria-label="Тарифы Клевера">
+      <article class="plan" data-plan="free">
+        <div class="plan-head">
+          <div>
+            <span class="plan-tag">Старт</span>
+            <h2>Free</h2>
+            <p class="plan-tagline">Всё необходимое для комфортного интернета</p>
+          </div>
+          <div class="plan-price">
+            <b data-price>0 ₽</b>
+            <span data-period-label>навсегда</span>
+          </div>
+        </div>
+        <ul class="plan-features">
+          <li>Вкладки, закладки, история и загрузки</li>
+          <li>Поиск Google, Яндекс и DuckDuckGo</li>
+          <li>Расширения Chrome (Manifest V2 и V3)</li>
+          <li>Менеджер паролей с шифрованием Windows DPAPI</li>
+          <li>Локальный голосовой поиск</li>
+          <li>Темы оформления и фоны новой вкладки</li>
+          <li>Автообновление Клевера</li>
+        </ul>
+        <button class="plan-btn" type="button" data-choose="free">Текущий тариф</button>
+      </article>
+
+      <article class="plan plan-plus" data-plan="plus">
+        <span class="plan-popular">Популярный</span>
+        <div class="plan-head">
+          <div>
+            <span class="plan-tag">Для каждый день</span>
+            <h2>Клевер Плюс</h2>
+            <p class="plan-tagline">Для ежедневной работы в браузере</p>
+          </div>
+          <div class="plan-price">
+            <b data-price>299 ₽</b>
+            <span data-period-label>в месяц</span>
+          </div>
+        </div>
+        <p class="plan-includes">Всё из Free, плюс:</p>
+        <ul class="plan-features">
+          <li>Полная коллекция тем и фонов новой вкладки</li>
+          <li>Блокировщик рекламы и трекеров</li>
+          <li>Режим чтения и ночная тема для сайтов</li>
+          <li>Синхронизация закладок, истории и настроек</li>
+          <li>Зашифрованный бэкап паролей</li>
+          <li>До 5 профилей в одном браузере</li>
+          <li>Приоритетные обновления</li>
+        </ul>
+        <button class="plan-btn plan-btn-accent" type="button" data-choose="plus">Выбрать Плюс</button>
+      </article>
+
+      <article class="plan plan-pro" data-plan="pro">
+        <span class="plan-popular plan-popular-pro">Для профи</span>
+        <div class="plan-head">
+          <div>
+            <span class="plan-tag">Максимум</span>
+            <h2>Клевер Плюс Про</h2>
+            <p class="plan-tagline">Для тех, кому нужны все инструменты</p>
+          </div>
+          <div class="plan-price">
+            <b data-price>599 ₽</b>
+            <span data-period-label>в месяц</span>
+          </div>
+        </div>
+        <p class="plan-includes">Всё из Клевер Плюс, плюс:</p>
+        <ul class="plan-features">
+          <li>ИИ-помощник: пересказ и ответы по открытой странице</li>
+          <li>Встроенный перевод страниц</li>
+          <li>Рабочие пространства и группы вкладок</li>
+          <li>Автоматизация действий и пользовательские скрипты</li>
+          <li>Расширенная защита от фишинга</li>
+          <li>Безлимитные резервные копии с историей версий</li>
+          <li>До 10 профилей и семейный доступ</li>
+          <li>Приоритетная поддержка 24/7</li>
+        </ul>
+        <button class="plan-btn plan-btn-pro" type="button" data-choose="pro">Выбрать Плюс Про</button>
+      </article>
+    </section>
+
+    <div class="demo-note" role="note">
+      <strong>Демо-режим.</strong> Оплата и серверная синхронизация пока не подключены: выбор тарифа сохраняется в профиле на этом устройстве. Состав тарифов — концепция, часть возможностей появится в следующих обновлениях Клевера.
+    </div>
+  </main>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="themes.js"></script>
+  <script src="plans.js"></script>
+</body>
+</html>

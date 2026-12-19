@@ -25,10 +25,33 @@
         </svg>
         <div>
           <h1>Меню</h1>
-          <p class="sub">Клевер 1.0 · движок Chromium</p>
+          <p class="sub" id="versionSub">Клевер · движок Chromium</p>
         </div>
       </div>
     </header>
+
+    <section class="card upd-card" id="updateCard">
+      <div class="upd-top">
+        <div class="upd-copy">
+          <div class="label">Обновление</div>
+          <div class="upd-title"><span id="updVersion">Клевер …</span><span class="upd-badge" id="updBadge">проверяем…</span></div>
+          <div class="upd-desc" id="updDesc">Проверяем наличие новой версии на GitHub…</div>
+        </div>
+        <button class="upd-btn" id="updBtn" type="button" data-upd="check">Проверить</button>
+      </div>
+      <div class="upd-progress" id="updProgress" hidden><span id="updFill"></span></div>
+      <div class="upd-note" id="updNote" hidden></div>
+    </section>
+
+    <section class="card sub-card">
+      <div class="sub-top">
+        <div>
+          <div class="label">Подписка</div>
+          <div class="sub-title"><span id="planName">Free</span><span class="sub-hint" id="planHint">Базовые возможности</span></div>
+        </div>
+        <button class="upd-btn sub-open" type="button" data-act="plans">Тарифы</button>
+      </div>
+    </section>
 
     <section class="card">
       <div class="cols2">
@@ -73,6 +96,7 @@
         <button class="mi" data-act="downloads"><span>Загрузки</span><kbd>Ctrl+J</kbd></button>
         <button class="mi" data-act="extensions"><span>Расширения</span></button>
         <button class="mi" data-act="settings"><span>Настройки</span></button>
+        <button class="mi" data-act="plans"><span>Клевер Плюс</span></button>
         <button class="mi" data-act="about"><span>О браузере</span></button>
         <button class="mi" data-act="devtools"><span>Инструменты разработчика</span><kbd>F12</kbd></button>
         <button class="mi danger" data-act="quit"><span>Выход</span><kbd>Alt+F4</kbd></button>
