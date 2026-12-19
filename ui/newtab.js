@@ -620,7 +620,7 @@ if (bridge) {
 
 /* --------------------------------------------------- поддержать проект */
 
-const DONATION_ALERTS_URL = 'https://www.donationalerts.com/';
+const DONATION_ALERTS_URL = 'https://www.donationalerts.com/r/artemkaboost';
 const supportBtn = $('supportBtn');
 if (supportBtn) {
   supportBtn.addEventListener('click', () => {
