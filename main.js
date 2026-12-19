@@ -16,10 +16,12 @@ const THEMES = require('./ui/themes.js');
 
 const ROOT = __dirname;
 const NEWTAB = 'klever://newtab';
+const ONBOARDING = 'klever://onboarding';
 const ABOUT = 'klever://about';
 const SETTINGS = 'klever://settings';
 const EXTENSIONS = 'klever://extensions';
 const NEWTAB_FILE = path.join(ROOT, 'ui', 'newtab.html');
+const ONBOARDING_FILE = path.join(ROOT, 'ui', 'onboarding.html');
 const ABOUT_FILE = path.join(ROOT, 'ui', 'about.html');
 const SETTINGS_FILE = path.join(ROOT, 'ui', 'settings.html');
 const EXTENSIONS_FILE = path.join(ROOT, 'ui', 'extensions.html');
@@ -34,6 +36,14 @@ const OPTIMIZE_TICK_MS = 5000;
 const OPTIMIZE_TIMES = [1, 5, 15, 30];
 const OPTIMIZE_COUNTS = [3, 5, 8, 10];
 const MEM_LIMITS = [350, 500, 750, 1000];
+const ONBOARDING_PROVIDERS = {
+  google: 'https://accounts.google.com/ServiceLogin',
+  yandex: 'https://passport.yandex.ru/auth',
+  vk: 'https://vk.com/login',
+  mailru: 'https://account.mail.ru/login',
+  github: 'https://github.com/login'
+};
+const onboardingVersion = () => String(app.getVersion() || '1.0.0');
 
 let win = null;
 let chromeHeight = CHROME_FALLBACK;
@@ -129,6 +139,7 @@ let data = {
   session: [],
   bounds: null,
   maximized: false,
+  onboarding: { version: '', done: false, completedAt: 0, provider: '' },
   settings: {
     optimize: true,
     optimizeAfterMin: 5,
@@ -185,7 +196,19 @@ function loadData() {
       d.speed = 0;
     }
   } catch { /* first run */ }
+  if (!data.onboarding || typeof data.onboarding !== 'object' || Array.isArray(data.onboarding)) {
+    data.onboarding = { version: '', done: false, completedAt: 0, provider: '' };
+  }
   migrateSecrets();
+}
+
+function onboardingPending() {
+  const o = data.onboarding;
+  return !(o && o.done === true && String(o.version || '') === onboardingVersion());
+}
+
+function isOnboardingTab(tab) {
+  return !!tab && (tab.url === ONBOARDING || /\/ui\/onboarding\.html/.test(tab.url || ''));
 }
 
 function saveData() {
@@ -243,12 +266,13 @@ function activeTab() {
 }
 
 function isInternalUrl(url) {
-  if (url === NEWTAB || url === ABOUT || url === SETTINGS || url === EXTENSIONS || url === DOWNLOADS || url === MENU) return true;
-  return /\/ui\/(newtab|about|settings|extensions|downloads|menu)\.html/.test(url || '');
+  if (url === NEWTAB || url === ONBOARDING || url === ABOUT || url === SETTINGS || url === EXTENSIONS || url === DOWNLOADS || url === MENU) return true;
+  return /\/ui\/(newtab|onboarding|about|settings|extensions|downloads|menu)\.html/.test(url || '');
 }
 
 function restoreTarget(url) {
   if (url === NEWTAB || /\/ui\/newtab\.html/.test(url || '')) return NEWTAB;
+  if (url === ONBOARDING || /\/ui\/onboarding\.html/.test(url || '')) return ONBOARDING;
   if (url === ABOUT || /\/ui\/about\.html/.test(url || '')) return ABOUT;
   if (url === SETTINGS || /\/ui\/settings\.html/.test(url || '')) return SETTINGS;
   if (url === EXTENSIONS || /\/ui\/extensions\.html/.test(url || '')) return EXTENSIONS;
@@ -259,6 +283,7 @@ function restoreTarget(url) {
 
 function defaultTitle(url) {
   if (url === NEWTAB || /\/ui\/newtab\.html/.test(url || '')) return 'Новая вкладка';
+  if (url === ONBOARDING || /\/ui\/onboarding\.html/.test(url || '')) return 'Настройка Клевера';
   if (url === ABOUT || /\/ui\/about\.html/.test(url || '')) return 'О браузере';
   if (url === SETTINGS || /\/ui\/settings\.html/.test(url || '')) return 'Настройки';
   if (url === EXTENSIONS || /\/ui\/extensions\.html/.test(url || '')) return 'Расширения';
@@ -343,6 +368,7 @@ const FAVICONS = {
 function faviconForUrl(url) {
   const u = String(url || '');
   if (u === NEWTAB || /\/ui\/newtab\.html/.test(u)) return FAVICONS.klever;
+  if (u === ONBOARDING || /\/ui\/onboarding\.html/.test(u)) return FAVICONS.klever;
   if (u === ABOUT || /\/ui\/about\.html/.test(u)) return FAVICONS.about;
   if (u === SETTINGS || /\/ui\/settings\.html/.test(u)) return FAVICONS.settings;
   if (u === EXTENSIONS || /\/ui\/extensions\.html/.test(u)) return FAVICONS.extensions;
@@ -353,6 +379,7 @@ function faviconForUrl(url) {
 
 function loadInto(wc, url, tab) {
   if (url === NEWTAB) wc.loadFile(NEWTAB_FILE).catch(() => {});
+  else if (url === ONBOARDING) wc.loadFile(ONBOARDING_FILE).catch(() => {});
   else if (url === ABOUT) wc.loadFile(ABOUT_FILE).catch(() => {});
   else if (url === SETTINGS) wc.loadFile(SETTINGS_FILE).catch(() => {});
   else if (url === EXTENSIONS) {
@@ -710,6 +737,10 @@ function closeTab(id) {
   const idx = tabs.findIndex(t => t.id === id);
   if (idx === -1) return;
   const tab = tabs[idx];
+  if (onboardingPending() && isOnboardingTab(tab)) {
+    push('toast', { text: 'Завершите настройку Клевера или нажмите «Пропустить».' });
+    return;
+  }
   const wasActive = activeId === id;
   tabs.splice(idx, 1);
   if (tab.view) {
@@ -964,7 +995,9 @@ function createWindow() {
   });
   win.on('closed', () => { win = null; });
 
-  const restore = data.session.length ? data.session : [NEWTAB];
+  const needsOnboarding = onboardingPending();
+  if (needsOnboarding) createTab(ONBOARDING, false, { startupMuted: true });
+  const restore = data.session.length ? data.session : (needsOnboarding ? [] : [NEWTAB]);
   for (const url of restore) createTab(url, false, { startupMuted: true });
   activateTab(tabs[0].id);
 
@@ -2338,6 +2371,66 @@ ipcMain.on('win:maximize', () => (win?.isMaximized() ? win.unmaximize() : win?.m
 ipcMain.on('win:close', () => win?.close());
 
 ipcMain.handle('newtab:links', () => ({ links: data.quickLinks, engine: data.engine }));
+
+/* ------------------------------------------------------ onboarding flow */
+
+function onboardingInfo() {
+  return {
+    version: onboardingVersion(),
+    theme: data.theme,
+    background: data.background,
+    engine: data.engine,
+    bookmarksBar: data.settings.bookmarksBar !== false
+  };
+}
+
+function applyOnboardingPatch(patch) {
+  const p = patch && typeof patch === 'object' ? patch : {};
+  if (typeof p.theme === 'string' && THEMES.isValid(p.theme)) setTheme(p.theme);
+  if (typeof p.background === 'string') setBackground(p.background);
+  if (typeof p.engine === 'string' && ENGINE_URLS[p.engine]) setEngine(p.engine);
+  if (typeof p.bookmarksBar === 'boolean') {
+    data.settings.bookmarksBar = p.bookmarksBar;
+    saveData();
+    broadcastBookmarks();
+    pushInternalState();
+  }
+  return onboardingInfo();
+}
+
+ipcMain.handle('onboarding:info', (e) => (isInternalSender(e) ? onboardingInfo() : null));
+
+ipcMain.handle('onboarding:apply', (e, patch) => (isInternalSender(e) ? applyOnboardingPatch(patch) : null));
+
+ipcMain.handle('onboarding:finish', (e, payload) => {
+  if (!isInternalSender(e)) return null;
+  const p = payload && typeof payload === 'object' ? payload : {};
+  const provider = typeof p.provider === 'string' && ONBOARDING_PROVIDERS[p.provider] ? p.provider : '';
+  data.onboarding = {
+    version: onboardingVersion(),
+    done: true,
+    completedAt: Date.now(),
+    provider: provider || 'skip'
+  };
+  saveData();
+  const tab = tabs.find(t => isOnboardingTab(t));
+  const only = !!(tab && tabs.length === 1);
+  const target = provider ? ONBOARDING_PROVIDERS[provider] : NEWTAB;
+  if (tab && only) {
+    tab.loading = !!provider;
+    tab.url = target;
+    tab.title = defaultTitle(target);
+    tab.favicon = faviconForUrl(target);
+    broadcast();
+    navigate(tab, target);
+  } else if (tab) {
+    closeTab(tab.id);
+    if (provider) createTab(ONBOARDING_PROVIDERS[provider], true);
+  } else if (provider) {
+    createTab(ONBOARDING_PROVIDERS[provider], true);
+  }
+  return { ok: true, provider: provider || 'skip' };
+});
 
 /* --------------------------------------------------------- internal pages */
 

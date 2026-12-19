@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Клевер — давайте настроим</title>
+<link rel="stylesheet" href="onboarding.css" />
+</head>
+<body>
+  <div class="onboarding-bg" aria-hidden="true">
+    <span class="glow glow-a"></span>
+    <span class="glow glow-b"></span>
+    <span class="glow glow-c"></span>
+  </div>
+
+  <div class="onboarding-shell">
+    <header class="onboarding-top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" class="brand-mark" aria-hidden="true">
+          <defs>
+            <linearGradient id="onbLeafA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a8ffd8" />
+              <stop offset="100%" stop-color="#6ff0b5" />
+            </linearGradient>
+            <linearGradient id="onbLeafB" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2d6ff" />
+              <stop offset="100%" stop-color="#9d80ff" />
+            </linearGradient>
+          </defs>
+          <g>
+            <circle cx="11.4" cy="11.4" r="5.8" fill="url(#onbLeafA)" />
+            <circle cx="20.6" cy="11.4" r="5.8" fill="url(#onbLeafB)" />
+            <circle cx="11.4" cy="20.6" r="5.8" fill="url(#onbLeafB)" />
+            <circle cx="20.6" cy="20.6" r="5.8" fill="var(--accent, #9d80ff)" />
+            <rect x="14.9" y="18.6" width="2.2" height="11" rx="1.1" fill="var(--accent, #9d80ff)" />
+          </g>
+        </svg>
+        <span>Клевер</span>
+      </div>
+
+      <div class="steps-meta" aria-live="polite">
+        <span class="steps-label" id="stepLabel">Шаг 1 из 4</span>
+        <div class="progress-dots" id="progressDots" aria-hidden="true">
+          <i class="on"></i><i></i><i></i><i></i>
+        </div>
+      </div>
+
+      <button class="link-btn" type="button" id="skipAllBtn">Пропустить настройку</button>
+    </header>
+
+    <main class="onboarding-card" id="onboardingApp">
+      <div class="fallback" id="fallback" hidden>
+        <h1>Откройте эту страницу внутри браузера Клевер</h1>
+        <p>Мастер настройки запускается автоматически при первом запуске или после обновления приложения.</p>
+      </div>
+
+      <section class="step is-active" data-step="welcome" id="stepWelcome">
+        <div class="welcome-grid">
+          <div class="copy">
+            <span class="eyebrow">Добро пожаловать · Клевер <span id="versionLabel">1.1.0</span></span>
+            <h1>Клевер,<br />давайте настроим</h1>
+            <p class="lead">Пара простых вопросов — и браузер станет удобным именно для вас. Поиск, тема и новая вкладка настроятся сразу, а изменить их можно в любой момент в меню «Настройки».</p>
+            <div class="actions">
+              <button class="btn btn-primary btn-lg" type="button" id="startBtn">Начать настройку</button>
+              <span class="hint">Займёт меньше минуты</span>
+            </div>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="art-window">
+              <div class="art-bar"><i></i><i></i><i></i><span class="art-url">klever://новая-вкладка</span></div>
+              <div class="art-body">
+                <div class="art-time">09:41</div>
+                <div class="art-sub">суббота, 19 декабря</div>
+                <div class="art-search"><span>Поиск или адрес сайта…</span><b>Найти</b></div>
+                <div class="art-chips"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="art-badge">Всё уже внутри</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" data-step="search" id="stepSearch" hidden>
+        <div class="step-head">
+          <span class="eyebrow">Поиск и работа</span>
+          <h2>Как вам удобнее искать?</h2>
+          <p class="lead">Выберите поисковую систему по умолчанию — её Клевер будет использовать в адресной строке и на новой вкладке.</p>
+        </div>
+
+        <div class="engine-grid" role="radiogroup" aria-label="Поисковая система">
+          <button class="engine-card" type="button" data-engine="google" role="radio" aria-checked="false">
+            <span class="engine-mark mark-google">G</span>
+            <span class="engine-copy"><strong>Google</strong><small>Самый популярный поиск</small></span>
+            <span class="radio-dot" aria-hidden="true"></span>
+          </button>
+          <button class="engine-card" type="button" data-engine="yandex" role="radio" aria-checked="false">
+            <span class="engine-mark mark-yandex">Я</span>
+            <span class="engine-copy"><strong>Яндекс</strong><small>Русскоязычный поиск</small></span>
+            <span class="radio-dot" aria-hidden="true"></span>
+          </button>
+          <button class="engine-card" type="button" data-engine="ddg" role="radio" aria-checked="false">
+            <span class="engine-mark mark-ddg">D</span>
+            <span class="engine-copy"><strong>DuckDuckGo</strong><small>Приватный поиск</small></span>
+            <span class="radio-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <label class="switch-row" for="bookmarksBarToggle">
+          <input type="checkbox" id="bookmarksBarToggle" />
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span class="switch-copy">
+            <strong>Показывать панель закладок</strong>
+            <small>Быстрый доступ к любимым сайтам под адресной строкой</small>
+          </span>
+        </label>
+
+        <div class="nav-actions">
+          <button class="btn btn-ghost" type="button" data-back="welcome">Назад</button>
+          <button class="btn btn-primary" type="button" data-next="appearance">Далее</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="appearance" id="stepAppearance" hidden>
+        <div class="step-head">
+          <span class="eyebrow">Оформление</span>
+          <h2>Выберите настроение</h2>
+          <p class="lead">Тема меняет цвет интерфейса, а фон — вид новой вкладки. Выбор применяется сразу.</p>
+        </div>
+
+        <div class="appearance-layout">
+          <div class="appearance-controls">
+            <h3>Тема</h3>
+            <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="Тема оформления"></div>
+            <h3>Фон новой вкладки</h3>
+            <div class="bg-grid" role="radiogroup" aria-label="Фон новой вкладки">
+              <button class="bg-card bg-mountains" type="button" data-bg="mountains" role="radio" aria-checked="false">
+                <span>Горы</span>
+              </button>
+              <button class="bg-card bg-sakura" type="button" data-bg="sakura" role="radio" aria-checked="false">
+                <span>Сакура</span>
+              </button>
+              <button class="bg-card bg-blossom" type="button" data-bg="blossom" role="radio" aria-checked="false">
+                <span>Цветение</span>
+              </button>
+              <button class="bg-card bg-minecraft" type="button" data-bg="minecraft" role="radio" aria-checked="false">
+                <span>Minecraft</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mini-preview" aria-label="Предпросмотр новой вкладки">
+            <div class="mini-window">
+              <div class="mini-bar"><i></i><i></i><i></i><span>klever://новая-вкладка</span></div>
+              <div class="mini-scene" id="miniScene" data-bg="mountains">
+                <div class="mini-clock">09:41</div>
+                <div class="mini-date">суббота, 19 декабря</div>
+                <div class="mini-search">Поиск или адрес сайта…</div>
+                <div class="mini-links"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <p class="preview-caption"><span id="previewTheme">Фиолетовые сумерки</span> · <span id="previewBg">Горы</span></p>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn btn-ghost" type="button" data-back="search">Назад</button>
+          <button class="btn btn-primary" type="button" data-next="ready">Далее</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="ready" id="stepReady" hidden>
+        <div class="step-head">
+          <span class="eyebrow">Почти готово</span>
+          <h2>Всё готово к работе</h2>
+          <p class="lead">Проверьте выбор — потом это можно изменить в настройках Клевера.</p>
+        </div>
+
+        <div class="summary-grid" aria-label="Итог настройки">
+          <div class="summary-item"><span>Поиск</span><strong id="sumEngine">Google</strong></div>
+          <div class="summary-item"><span>Тема</span><strong id="sumTheme">Фиолетовые сумерки</strong></div>
+          <div class="summary-item"><span>Фон новой вкладки</span><strong id="sumBg">Горы</strong></div>
+          <div class="summary-item"><span>Панель закладок</span><strong id="sumBookmarks">Включена</strong></div>
+        </div>
+
+        <div class="nav-actions">
+          <button class="btn btn-ghost" type="button" data-back="appearance">Назад</button>
+          <button class="btn btn-primary btn-lg" type="button" id="finishSetupBtn">Настроить Клевер</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="signin" id="stepSignin" hidden>
+        <div class="signin-wrap">
+          <span class="eyebrow">Последний шаг</span>
+          <h2>Войдите в Клевер с помощью Google, Яндекс или других сервисов</h2>
+          <p class="lead">Вход откроется на сайте выбранного сервиса в новой вкладке. Так вы сможете пользоваться своими аккаунтами, а сайты и сервисы будут работать привычнее.</p>
+
+          <div class="provider-grid" role="group" aria-label="Сервисы для входа">
+            <button class="provider-btn provider-google" type="button" data-provider="google">
+              <span class="provider-mark">G</span><span>Google</span>
+            </button>
+            <button class="provider-btn provider-yandex" type="button" data-provider="yandex">
+              <span class="provider-mark">Я</span><span>Яндекс</span>
+            </button>
+            <button class="provider-btn provider-vk" type="button" data-provider="vk">
+              <span class="provider-mark">VK</span><span>VK</span>
+            </button>
+            <button class="provider-btn provider-mailru" type="button" data-provider="mailru">
+              <span class="provider-mark">@</span><span>Mail.ru</span>
+            </button>
+            <button class="provider-btn provider-github" type="button" data-provider="github">
+              <span class="provider-mark">{ }</span><span>GitHub</span>
+            </button>
+          </div>
+
+          <button class="btn btn-ghost btn-lg skip-signin" type="button" id="skipSigninBtn">Продолжить без входа</button>
+          <p class="signin-status" id="signinStatus" role="status" aria-live="polite"></p>
+          <p class="privacy-note">Клевер не запрашивает и не хранит пароли от выбранных сервисов — авторизация проходит на их официальных страницах.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="onboarding-foot">
+      <span>Клевер · быстрый браузер для Windows</span>
+      <span>Настройку можно изменить позже: меню ⋯ → Настройки</span>
+    </footer>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>

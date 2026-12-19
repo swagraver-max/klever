@@ -51,6 +51,12 @@ if (isLocal) {
     act: (action) => ipcRenderer.send('menu:tab-act', String(action || ''))
   });
 
+  contextBridge.exposeInMainWorld('kleverOnboarding', {
+    info: () => ipcRenderer.invoke('onboarding:info'),
+    apply: (patch) => ipcRenderer.invoke('onboarding:apply', patch),
+    finish: (payload) => ipcRenderer.invoke('onboarding:finish', payload)
+  });
+
   contextBridge.exposeInMainWorld('kleverInternal', {
     getState: () => ipcRenderer.invoke('internal:state'),
     setSettings: (patch) => ipcRenderer.invoke('internal:set-settings', patch),
