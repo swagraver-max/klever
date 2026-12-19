@@ -4,18 +4,23 @@
 
 ## Что внутри
 
-- **Setup.exe** — кастомный установщик Клевера (тёмный интерфейс, фиолетовый акцент).
-  Скачивает готовый `Klever-win64.zip` по ссылке из `config.txt` (GitHub Releases),
-  распаковывает в `%LOCALAPPDATA%\Klever`, создаёт ярлыки «Клевер» на рабочем столе
-  и в меню «Пуск», может сразу запустить браузер.
+- **Setup.exe** — кастомный установщик Клевера на C++ (Win32 + GDI+, без .NET).
+  Тёмно-фиолетовый интерфейс со скруглёнными углами окна, логотипом-клевером, градиентными
+  кнопками и чекбоксами. Скачивает готовый `Klever-win64.zip` по ссылке из `config.txt`
+  (GitHub Releases), распаковывает в `%LOCALAPPDATA%\Klever`, создаёт ярлыки «Клевер» на
+  рабочем столе и в меню «Пуск», может сразу запустить браузер.
 - **Klever-win64.zip** — готовая портативная сборка Клевера (Electron + файлы браузера
   + модули распознавания речи, без исходников). Используется как локальный запасной
   вариант, если ссылка на GitHub не настроена или недоступна.
 - **config.txt** — настройка: строка `URL=` со ссылкой на `Klever-win64.zip` в GitHub Releases.
   Уже настроена на репозиторий https://github.com/swagraver-max/klever
   (ссылка: https://github.com/swagraver-max/klever/releases/latest/download/Klever-win64.zip).
-- **src/Setup.cs** — исходный код установщика (C#, WinForms, .NET Framework 4.x).
-- **build.bat** — пересборка Setup.exe из Setup.cs.
+- **src/Setup.cpp** — исходный код установщика (C++17, Win32 + GDI+, WinHTTP, без сторонних
+  библиотек). Автор: swagraver-max, лицензия GPL-3.0-only.
+- **src/setup.rc**, **icon.ico** — ресурс иконки программы.
+- **build.bat** — пересборка Setup.exe из Setup.cpp через MSVC (Visual Studio 2022,
+  Build Tools или Community; `rc.exe` + `cl.exe`).
+- **src/Setup.cs** — старая версия установщика на C# (WinForms), не используется.
 
 ## Как выложить на GitHub
 
