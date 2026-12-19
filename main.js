@@ -6,6 +6,7 @@ const {
 } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const importer = require('./importer');
@@ -52,6 +53,20 @@ const SUBSCRIPTION_TIERS = {
   plus: { id: 'plus', name: 'Клевер Плюс' },
   pro: { id: 'pro', name: 'Клевер Плюс Про' }
 };
+const DEVELOPER_USERNAMES = ['artem', 'swagraver-max'];
+
+function isDeveloperProfile() {
+  const flag = String(process.env.KLEVER_DEVELOPER || '').trim().toLowerCase();
+  if (flag === '1' || flag === 'true' || flag === 'yes') return true;
+  if (flag === '0' || flag === 'false' || flag === 'no') return false;
+  try {
+    const user = String(os.userInfo().username || process.env.USERNAME || '').trim().toLowerCase();
+    return DEVELOPER_USERNAMES.includes(user);
+  } catch {
+    return false;
+  }
+}
+
 function normalizeSubscription(raw) {
   const tier = raw && typeof raw === 'object' && SUBSCRIPTION_TIERS[raw.tier] ? raw.tier : 'free';
   const at = raw && typeof raw === 'object' ? Number(raw.activatedAt) : 0;
@@ -2459,11 +2474,14 @@ ipcMain.handle('onboarding:finish', (e, payload) => {
 function subscriptionState() {
   data.subscription = normalizeSubscription(data.subscription);
   const sub = data.subscription;
+  const developer = isDeveloperProfile();
+  const tier = developer ? sub.tier : 'free';
   return {
-    tier: sub.tier,
-    name: (SUBSCRIPTION_TIERS[sub.tier] || SUBSCRIPTION_TIERS.free).name,
-    activatedAt: sub.activatedAt,
-    version: app.getVersion()
+    tier,
+    name: (SUBSCRIPTION_TIERS[tier] || SUBSCRIPTION_TIERS.free).name,
+    activatedAt: developer ? sub.activatedAt : 0,
+    version: app.getVersion(),
+    developer
   };
 }
 
@@ -2471,6 +2489,7 @@ ipcMain.handle('plans:state', (e) => (isInternalSender(e) ? subscriptionState() 
 
 ipcMain.handle('plans:set', (e, tier) => {
   if (!isInternalSender(e)) return null;
+  if (!isDeveloperProfile()) return { ok: false, error: 'Тарифы доступны только разработчику Клевера' };
   const next = typeof tier === 'string' && SUBSCRIPTION_TIERS[tier] ? tier : '';
   if (!next) return { ok: false, error: 'Неизвестный тариф' };
   data.subscription = { tier: next, activatedAt: Date.now() };
@@ -4364,6 +4383,7 @@ ipcMain.handle('menu:state', () => ({
   theme: data.theme,
   background: data.background,
   version: app.getVersion(),
+  developer: isDeveloperProfile(),
   plan: subscriptionState()
 }));
 ipcMain.handle('background:current', () => data.background || 'mountains');
@@ -4379,7 +4399,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
     else if (act === 'downloads') openDownloadsTab();
     else if (act === 'extensions') openExtensionsPage('folder', siteOfTab(activeTab()));
     else if (act === 'settings') createTab(SETTINGS, true);
-    else if (act === 'plans') createTab(PLANS, true);
+    else if (act === 'plans') { if (isDeveloperProfile()) createTab(PLANS, true); }
     else if (act === 'about') createTab(ABOUT, true);
     else if (act === 'reload') activeTab()?.view?.webContents.reload();
     else if (act === 'devtools') activeTab()?.view?.webContents.toggleDevTools();
@@ -4406,6 +4426,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
   }
   if (act === 'quit') { quitting = true; app.quit(); return; }
 
+  if (act === 'plans' && !isDeveloperProfile()) return;
   const goTo = { downloads: DOWNLOADS, extensions: EXTENSIONS, settings: SETTINGS, plans: PLANS, about: ABOUT }[act];
   if (goTo) {
     if (goTo === EXTENSIONS) tab.site = siteOfTab(returnTabFor(tab));

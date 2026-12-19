@@ -618,4 +618,15 @@ if (bridge) {
   }).catch(() => {});
 }
 
+/* --------------------------------------------------- поддержать проект */
+
+const DONATION_ALERTS_URL = 'https://www.donationalerts.com/';
+const supportBtn = $('supportBtn');
+if (supportBtn) {
+  supportBtn.addEventListener('click', () => {
+    if (bridge) bridge.open(DONATION_ALERTS_URL);
+    else location.href = DONATION_ALERTS_URL;
+  });
+}
+
 $('q').focus();

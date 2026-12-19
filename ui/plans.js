@@ -122,15 +122,30 @@
     });
   }
 
+  function showRestricted() {
+    const wrap = document.querySelector('.wrap');
+    if (!wrap) return;
+    const box = document.createElement('div');
+    box.className = 'fallback';
+    const h = document.createElement('h1');
+    h.textContent = 'Клевер Плюс';
+    const p = document.createElement('p');
+    p.textContent = 'Раздел с тарифами временно доступен только разработчику Клевера.';
+    box.append(h, p);
+    wrap.textContent = '';
+    wrap.appendChild(box);
+  }
+
   async function load() {
     renderPeriod();
     bind();
-    try {
-      const state = await bridge.state();
-      applyState(state || { tier: 'free' });
-    } catch {
-      applyState({ tier: 'free' });
+    let state = null;
+    try { state = await bridge.state(); } catch { state = null; }
+    if (!state || state.developer !== true) {
+      showRestricted();
+      return;
     }
+    applyState(state);
   }
 
   load();
