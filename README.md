@@ -10,6 +10,7 @@
 
 - Вкладки, адресная строка с подсказками, закладки, история, загрузки, менеджер паролей (шифрование через Windows DPAPI).
 - Темы оформления и фоны новой вкладки: «Горы», «Сакура», «Цветение», Minecraft.
+- Окно разрешений сайта для микрофона и камеры с выбором устройства, а также для уведомлений и полноэкранного режима.
 - Система расширений Chrome (Manifest V2/V3): установка из папки и Chrome Web Store, content_scripts, фоновые `service_worker`/страницы, popup-меню расширений, `chrome.*` API (`runtime`, `storage`, `tabs`, `cookies`, `alarms`, `proxy`, `webRequest.onAuthRequired`, `offscreen`, `tabCapture`).
 - Локальный голосовой поиск (sherpa-onnx, модель vosk-ru-small).
 - Горячие клавиши: `Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, `Ctrl+L`, `Ctrl+R`, `Ctrl+J`, `Alt+←/→`, `F12` и другие.

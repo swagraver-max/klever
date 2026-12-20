@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>Разрешение сайта</title>
+<link rel="stylesheet" href="permission.css" />
+</head>
+<body>
+  <main class="card" id="card" data-kind="">
+    <div class="glow" aria-hidden="true"></div>
+    <header class="head">
+      <div class="brand" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <defs>
+            <linearGradient id="cloverGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#efe7ff" />
+              <stop offset="55%" stop-color="#b79bff" />
+              <stop offset="100%" stop-color="#7c5cff" />
+            </linearGradient>
+          </defs>
+          <g fill="url(#cloverGrad)">
+            <circle cx="11.3" cy="11.3" r="5.7" />
+            <circle cx="20.7" cy="11.3" r="5.7" />
+            <circle cx="11.3" cy="20.7" r="5.7" />
+            <circle cx="20.7" cy="20.7" r="5.7" />
+            <rect x="14.85" y="18.2" width="2.3" height="11.2" rx="1.15" />
+          </g>
+        </svg>
+      </div>
+      <div class="head-copy">
+        <div class="eyebrow"><span id="kindIcon" class="kind-icon" aria-hidden="true"></span>Клевер · разрешение сайта</div>
+        <h1 id="title">Сайт просит доступ к микрофону</h1>
+      </div>
+      <button class="close" id="closeBtn" type="button" title="Запретить и закрыть" aria-label="Запретить и закрыть">
+        <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="origin" title="Источник запроса">
+      <span class="origin-dot" aria-hidden="true"></span>
+      <span class="origin-host" id="originHost">example.com</span>
+      <span class="origin-full" id="originFull">https://example.com</span>
+    </div>
+
+    <p class="desc" id="desc">Выберите микрофон, который будет использоваться на этом сайте.</p>
+
+    <div class="devices" id="devices">
+      <label class="device" id="audioBlock" hidden>
+        <span class="device-label">Микрофон <span class="device-note">— что использовать</span></span>
+        <span class="select-wrap">
+          <svg class="select-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="3" width="6" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 9.2a5.2 5.2 0 0 0 10.4 0M10 14.4v2.6M7.4 17h5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <select id="audioSelect" aria-label="Выбор микрофона"></select>
+          <svg class="select-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.4L6 7.9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </label>
+
+      <label class="device" id="videoBlock" hidden>
+        <span class="device-label">Камера <span class="device-note">— что использовать</span></span>
+        <span class="select-wrap">
+          <svg class="select-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="5.4" width="10.2" height="9.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 9l4.2-2.2v6.4L13 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <select id="videoSelect" aria-label="Выбор камеры"></select>
+          <svg class="select-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.4L6 7.9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" id="denyBtn" type="button">Запретить</button>
+      <button class="btn primary" id="allowBtn" type="button">Разрешить</button>
+    </div>
+    <div class="hint">Esc — запретить · Enter — разрешить</div>
+  </main>
+
+  <script src="permission.js"></script>
+</body>
+</html>

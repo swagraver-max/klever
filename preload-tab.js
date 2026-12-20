@@ -1,8 +1,9 @@
 'use strict';
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 // Bridges are exposed only for the built-in pages (file:// inside /ui).
 const isLocal = typeof location !== 'undefined' && location.protocol === 'file:';
+const isWebPage = !isLocal && typeof location !== 'undefined' && /^https?:$/.test(location.protocol);
 
 if (isLocal) {
   contextBridge.exposeInMainWorld('kleverNewTab', {
@@ -106,6 +107,70 @@ if (isLocal) {
     size: (h) => ipcRenderer.send('extpop:size', h),
     onUpdate: (cb) => { ipcRenderer.on('extpop:update', (_e, p) => cb(p)); }
   });
+}
+
+/* --------------------------------------- разрешения сайтов (микрофон/камера) */
+
+if (isWebPage) {
+  contextBridge.exposeInMainWorld('__kleverPermissionBridge', {
+    media: (info) => ipcRenderer.invoke('permission:media-request', {
+      audio: !!(info && info.audio),
+      video: !!(info && info.video)
+    })
+  });
+
+  const mediaPermissionPatch = `(() => {
+    try {
+      const md = navigator.mediaDevices;
+      if (!md || typeof md.getUserMedia !== 'function' || md.__kleverPermissionPatched) return;
+      const orig = md.getUserMedia.bind(md);
+      const bridge = window.__kleverPermissionBridge;
+      try { Object.defineProperty(md, '__kleverPermissionPatched', { value: true, configurable: true }); }
+      catch (e) { md.__kleverPermissionPatched = true; }
+      const enabled = (v) => v === true || (v && typeof v === 'object');
+      const withDevice = (value, id) => {
+        const obj = value && typeof value === 'object' ? { ...value } : {};
+        obj.deviceId = { exact: id };
+        return obj;
+      };
+      md.getUserMedia = async function(constraints) {
+        const c = constraints && typeof constraints === 'object' ? constraints : {};
+        const audio = enabled(c.audio);
+        const video = enabled(c.video);
+        if (!audio && !video) return orig(constraints);
+        let res = { allowed: true };
+        if (bridge && typeof bridge.media === 'function') {
+          try { res = await bridge.media({ audio, video }); }
+          catch (e) { res = { allowed: true }; }
+        }
+        if (!res || !res.allowed) throw new DOMException('Permission denied', 'NotAllowedError');
+        let next = c;
+        let changed = false;
+        if (audio && res.audioDeviceId) {
+          const a = c.audio;
+          if (!(a && typeof a === 'object' && a.deviceId !== undefined)) {
+            next = { ...next, audio: withDevice(a, res.audioDeviceId) };
+            changed = true;
+          }
+        }
+        if (video && res.videoDeviceId) {
+          const v = c.video;
+          if (!(v && typeof v === 'object' && v.deviceId !== undefined)) {
+            next = { ...next, video: withDevice(v, res.videoDeviceId) };
+            changed = true;
+          }
+        }
+        if (!changed) return orig(constraints);
+        try { return await orig(next); }
+        catch (err) {
+          if (err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) return orig(constraints);
+          throw err;
+        }
+      };
+    } catch (e) {}
+  })();`;
+
+  webFrame.executeJavaScript(mediaPermissionPatch).catch(() => {});
 }
 
 /* ------------------------------- content_scripts: сохранение chrome.storage */

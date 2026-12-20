@@ -32,6 +32,7 @@ const DOWNLOADS = 'klever://downloads';
 const DOWNLOADS_FILE = path.join(ROOT, 'ui', 'downloads.html');
 const MENU = 'klever://menu';
 const MENU_FILE = path.join(ROOT, 'ui', 'menu.html');
+const PERMISSION_FILE = path.join(ROOT, 'ui', 'permission.html');
 const DLPOP_FILE = path.join(ROOT, 'ui', 'dlpop.html');
 const EXTPOP_FILE = path.join(ROOT, 'ui', 'extpop.html');
 const CHROME_FALLBACK = 96;
@@ -110,6 +111,14 @@ let voiceSession = null;
 let voiceSender = null;
 let vaultKey = null;
 let folderExtensions = [];
+let permWin = null;
+let permCurrent = null;
+let permPayload = null;
+let permQueue = [];
+let permSeq = 0;
+let permNextTimer = null;
+let permProbe = null;
+const permGrants = new Map();
 // Среда выполнения расширений: контексты (фон, popup, страницы) и фоновые окна
 const extContexts = new Map();      // webContents.id → { extId, kind, wc, tabId? }
 const extBgWins = new Map();        // extId → BrowserWindow (скрытая фоновая страница)
@@ -543,6 +552,8 @@ function makeView(tab, target) {
     broadcast();
   });
 
+  wc.on('destroyed', () => { cancelPermissionsForWebContents(wc.id); });
+
   wc.on('context-menu', (_e, params) => { if (alive()) buildContextMenu(tab, params); });
 
   wc.on('before-input-event', (event, input) => handleShortcut(event, input));
@@ -551,6 +562,7 @@ function makeView(tab, target) {
   //    при готовности документа применяем CSS-правила и content scripts
   wc.on('did-start-navigation', (_e, navUrl, isInPlace, isMainFrame) => {
     if (!alive() || !isMainFrame || isInPlace) return;
+    cancelPermissionsForWebContents(wc.id);
     tab.cssKeys = [];
     tab.cssGen = (tab.cssGen || 0) + 1;
     if (/^https?:\/\//i.test(navUrl || '')) {
@@ -1026,13 +1038,15 @@ function createWindow() {
 
   win.webContents.on('before-input-event', (event, input) => handleShortcut(event, input));
 
-  win.on('resize', () => { layout(); hideSuggestWin(); });
-  win.on('restore', () => { layout(); });
-  win.on('move', () => { hideSuggestWin(); });
+  win.on('resize', () => { layout(); hideSuggestWin(); positionPermissionWindow(); });
+  win.on('restore', () => { layout(); positionPermissionWindow(); });
+  win.on('move', () => { hideSuggestWin(); positionPermissionWindow(); });
   win.on('minimize', () => { hibernateAllBackground(); });
   win.on('maximize', () => { data.maximized = true; push('win:state', { maximized: true }); scheduleSave(); });
   win.on('unmaximize', () => { data.maximized = false; push('win:state', { maximized: false }); scheduleSave(); });
   win.on('close', () => {
+    cancelAllPermissions();
+    closePermissionWindow();
     closeExtWin();
     closeExtPageWin();
     if (!win.isMinimized() && !win.isMaximized()) data.bounds = win.getBounds();
@@ -1056,33 +1070,377 @@ function createWindow() {
   setTimeout(runOptimization, 3000);
 }
 
+function isInternalKleverPage(wc) {
+  try {
+    const u = wc && wc.getURL ? wc.getURL() : '';
+    return u.startsWith('file://') && /\/ui\/[a-z]+\.html/.test(u);
+  } catch { return false; }
+}
+
+function permissionOrigin(raw) {
+  try {
+    const u = new URL(String(raw || ''));
+    if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin;
+  } catch { /* ignore */ }
+  return '';
+}
+
+function permissionHost(origin) {
+  try { return new URL(origin).hostname.replace(/^www\./i, ''); } catch { return String(origin || ''); }
+}
+
+function permissionRecord(origin, create) {
+  const key = String(origin || '');
+  if (!key) return null;
+  let rec = permGrants.get(key);
+  if (!rec && create) {
+    rec = {};
+    permGrants.set(key, rec);
+  }
+  return rec || null;
+}
+
+function hasMediaGrant(origin, audio, video) {
+  const rec = permissionRecord(origin, false);
+  if (!rec) return false;
+  if (audio && !rec.audio) return false;
+  if (video && !rec.video) return false;
+  return !!(audio || video);
+}
+
+function permissionDeviceList(raw) {
+  const out = { audio: [], video: [] };
+  const seen = { audio: new Set(), video: new Set() };
+  for (const d of (Array.isArray(raw) ? raw : [])) {
+    if (!d || typeof d !== 'object') continue;
+    const kind = d.kind === 'audioinput' ? 'audio' : d.kind === 'videoinput' ? 'video' : '';
+    if (!kind) continue;
+    const id = String(d.deviceId || '').trim();
+    if (!id || id === 'default' || id === 'communications' || seen[kind].has(id)) continue;
+    seen[kind].add(id);
+    const label = String(d.label || '').trim() || (kind === 'audio' ? `Микрофон ${out[kind].length + 1}` : `Камера ${out[kind].length + 1}`);
+    out[kind].push({ deviceId: id, label });
+  }
+  return out;
+}
+
+async function probeMediaDevices(wc, origin) {
+  if (!wc || wc.isDestroyed()) return { audio: [], video: [] };
+  permProbe = { wcId: wc.id, origin, until: Date.now() + 2500 };
+  try {
+    const raw = await wc.executeJavaScript(`(async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+        const list = await navigator.mediaDevices.enumerateDevices();
+        return list.map(d => ({ kind: d.kind, deviceId: d.deviceId, label: d.label, groupId: d.groupId }));
+      } catch (e) { return []; }
+    })()`, true);
+    return permissionDeviceList(raw);
+  } catch {
+    return { audio: [], video: [] };
+  } finally {
+    if (permProbe && permProbe.wcId === wc.id) permProbe = null;
+  }
+}
+
+function permissionWindowSize(req) {
+  if (req && req.kind === 'media') {
+    const blocks = (req.wantsAudio ? 1 : 0) + (req.wantsVideo ? 1 : 0);
+    return { width: 456, height: 268 + blocks * 78 };
+  }
+  return { width: 456, height: 292 };
+}
+
+function permissionPayloadFor(req) {
+  return {
+    id: req.id,
+    kind: req.kind,
+    origin: req.origin,
+    host: permissionHost(req.origin),
+    wantsAudio: !!req.wantsAudio,
+    wantsVideo: !!req.wantsVideo,
+    devices: req.devices || { audio: [], video: [] },
+    audioDeviceId: req.audioDeviceId || '',
+    videoDeviceId: req.videoDeviceId || ''
+  };
+}
+
+function positionPermissionWindow() {
+  if (!permWin || permWin.isDestroyed() || !win || win.isDestroyed() || !permCurrent) return;
+  const b = win.getContentBounds();
+  const size = permissionWindowSize(permCurrent);
+  let x = b.x + b.width - size.width - 14;
+  let y = b.y + Math.max(chromeHeight, 40) + 8;
+  try {
+    const area = screen.getDisplayNearestPoint({ x, y }).workArea;
+    x = Math.max(area.x + 8, Math.min(x, area.x + area.width - size.width - 8));
+    y = Math.max(area.y + 8, Math.min(y, area.y + area.height - size.height - 8));
+  } catch { /* ignore */ }
+  permWin.setBounds({ x: Math.round(x), y: Math.round(y), width: size.width, height: size.height });
+}
+
+function scheduleNextPermission(delay) {
+  if (permNextTimer) clearTimeout(permNextTimer);
+  permNextTimer = setTimeout(() => {
+    permNextTimer = null;
+    showNextPermission();
+  }, Math.max(0, Number(delay) || 0));
+}
+
+function closePermissionWindow() {
+  const w = permWin;
+  permWin = null;
+  permPayload = null;
+  if (w && !w.isDestroyed()) {
+    try { w.destroy(); } catch { try { w.close(); } catch { /* ignore */ } }
+  }
+}
+
+function finishPermission(req, result, fromWindow) {
+  if (!req || req.settled) return;
+  req.settled = true;
+  if (permCurrent === req) permCurrent = null;
+  try { req.resolve(result || { allowed: false }); } catch { /* ignore */ }
+  if (!fromWindow) closePermissionWindow();
+  scheduleNextPermission(fromWindow ? 160 : 130);
+}
+
+function cancelPermissionsForWebContents(wcId) {
+  const denied = { allowed: false, cancelled: true };
+  const cur = permCurrent;
+  if (cur && cur.wcId === wcId) finishPermission(cur, denied, false);
+  if (permQueue.length) {
+    permQueue = permQueue.filter((q) => {
+      if (q.wcId !== wcId) return true;
+      q.settled = true;
+      try { q.resolve(denied); } catch { /* ignore */ }
+      return false;
+    });
+  }
+}
+
+function cancelAllPermissions() {
+  const denied = { allowed: false, cancelled: true };
+  const cur = permCurrent;
+  if (cur) finishPermission(cur, denied, false);
+  const rest = permQueue.splice(0, permQueue.length);
+  for (const q of rest) {
+    if (!q || q.settled) continue;
+    q.settled = true;
+    try { q.resolve(denied); } catch { /* ignore */ }
+  }
+  if (permNextTimer) { clearTimeout(permNextTimer); permNextTimer = null; }
+}
+
+function requestPermission(req) {
+  return new Promise((resolve) => {
+    const item = { ...req, id: 'perm_' + (++permSeq), settled: false, resolve };
+    permQueue.push(item);
+    showNextPermission();
+  });
+}
+
+function showNextPermission() {
+  if (permCurrent || permWin) return;
+  if (!permQueue.length) return;
+  const req = permQueue.shift();
+  if (!req || req.settled) { scheduleNextPermission(0); return; }
+  if ((req.wc && req.wc.isDestroyed && req.wc.isDestroyed()) || !win || win.isDestroyed()) {
+    req.settled = true;
+    try { req.resolve({ allowed: false, cancelled: true }); } catch { /* ignore */ }
+    scheduleNextPermission(0);
+    return;
+  }
+  permCurrent = req;
+  permPayload = permissionPayloadFor(req);
+  const size = permissionWindowSize(req);
+  const w = new BrowserWindow({
+    width: size.width,
+    height: size.height,
+    parent: win,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    skipTaskbar: true,
+    show: false,
+    hasShadow: false,
+    backgroundColor: '#00000000',
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    webPreferences: {
+      preload: path.join(ROOT, 'preload-perm.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  });
+  permWin = w;
+  positionPermissionWindow();
+  w.loadFile(PERMISSION_FILE).catch(() => {});
+  w.once('ready-to-show', () => {
+    if (!permWin || permWin !== w || w.isDestroyed()) return;
+    positionPermissionWindow();
+    try { w.showInactive(); } catch { try { w.show(); } catch { /* ignore */ } }
+  });
+  w.on('closed', () => {
+    if (permWin !== w) return;
+    permWin = null;
+    permPayload = null;
+    const cur = permCurrent;
+    if (cur && cur.id === req.id && !cur.settled) finishPermission(cur, { allowed: false, cancelled: true }, true);
+    else scheduleNextPermission(80);
+  });
+}
+
+ipcMain.handle('perm:state', (e) => {
+  if (!permWin || permWin.isDestroyed() || e.sender !== permWin.webContents) return null;
+  return permPayload;
+});
+
+ipcMain.handle('perm:decide', (e, raw) => {
+  if (!permWin || permWin.isDestroyed() || e.sender !== permWin.webContents) return { ok: false };
+  const req = permCurrent;
+  if (!req || req.settled) return { ok: false };
+  const data = raw && typeof raw === 'object' ? raw : {};
+  const allowed = !!data.allow;
+  const result = { allowed, audioDeviceId: '', videoDeviceId: '' };
+  if (allowed) {
+    const rec = permissionRecord(req.origin, true);
+    if (req.kind === 'media') {
+      if (req.wantsAudio) {
+        const id = typeof data.audioDeviceId === 'string' ? data.audioDeviceId : '';
+        const valid = req.devices && Array.isArray(req.devices.audio) && req.devices.audio.some(d => d.deviceId === id) ? id : '';
+        rec.audio = { deviceId: valid };
+        result.audioDeviceId = valid;
+      }
+      if (req.wantsVideo) {
+        const id = typeof data.videoDeviceId === 'string' ? data.videoDeviceId : '';
+        const valid = req.devices && Array.isArray(req.devices.video) && req.devices.video.some(d => d.deviceId === id) ? id : '';
+        rec.video = { deviceId: valid };
+        result.videoDeviceId = valid;
+      }
+    } else if (req.kind === 'notifications') {
+      rec.notifications = true;
+    } else if (req.kind === 'fullscreen') {
+      rec.fullscreen = true;
+    }
+  }
+  finishPermission(req, result, false);
+  return { ok: true };
+});
+
+ipcMain.handle('permission:media-request', async (e, info) => {
+  const wc = e.sender;
+  if (!wc || wc.isDestroyed()) return { allowed: false };
+  const isTab = tabs.some(t => t.view && !t.hibernated && t.view.webContents === wc);
+  let frameUrl = '';
+  try { frameUrl = (e.senderFrame && e.senderFrame.url) || wc.getURL(); } catch { frameUrl = ''; }
+  const origin = permissionOrigin(frameUrl);
+  if (!isTab || !origin) return { allowed: false };
+  const wantsAudio = !!(info && info.audio);
+  const wantsVideo = !!(info && info.video);
+  if (!wantsAudio && !wantsVideo) return { allowed: true };
+  const rec = permissionRecord(origin, false);
+  if (hasMediaGrant(origin, wantsAudio, wantsVideo)) {
+    return {
+      allowed: true,
+      audioDeviceId: rec && rec.audio ? rec.audio.deviceId : '',
+      videoDeviceId: rec && rec.video ? rec.video.deviceId : ''
+    };
+  }
+  const devices = await probeMediaDevices(wc, origin);
+  const result = await requestPermission({
+    kind: 'media',
+    wc,
+    wcId: wc.id,
+    origin,
+    wantsAudio,
+    wantsVideo,
+    devices,
+    audioDeviceId: rec && rec.audio ? rec.audio.deviceId : '',
+    videoDeviceId: rec && rec.video ? rec.video.deviceId : ''
+  });
+  if (!result || !result.allowed) return { allowed: false };
+  return { allowed: true, audioDeviceId: result.audioDeviceId || '', videoDeviceId: result.videoDeviceId || '' };
+});
+
 function setupMediaPermissions() {
   const ses = session.defaultSession;
-  const isInternalPage = (wc) => {
-    try {
-      const u = wc && wc.getURL ? wc.getURL() : '';
-      return u.startsWith('file://') && /\/ui\/[a-z]+\.html/.test(u);
-    } catch { return false; }
-  };
 
   ses.setPermissionRequestHandler((wc, permission, callback, details) => {
-    if (permission === 'media') {
-      const types = (details && details.mediaTypes) || [];
-      const wantsAudio = types.length === 0 || types.includes('audio');
-      const wantsVideo = types.includes('video');
-      callback(wantsAudio && !wantsVideo && isInternalPage(wc));
-      return;
+    try {
+      const reqUrl = (details && details.requestingUrl) || (wc && !wc.isDestroyed() ? wc.getURL() : '');
+      const origin = permissionOrigin(reqUrl);
+      if (permission === 'media') {
+        const types = (details && details.mediaTypes) || [];
+        const wantsAudio = types.length === 0 || types.includes('audio');
+        const wantsVideo = types.includes('video');
+        if (isInternalKleverPage(wc)) {
+          callback(wantsAudio && !wantsVideo);
+          return;
+        }
+        if (!origin) { callback(false); return; }
+        if (hasMediaGrant(origin, wantsAudio, wantsVideo)) {
+          callback(true);
+          return;
+        }
+        const rec = permissionRecord(origin, false);
+        (async () => {
+          const devices = await probeMediaDevices(wc, origin);
+          const res = await requestPermission({
+            kind: 'media',
+            wc,
+            wcId: wc ? wc.id : -1,
+            origin,
+            wantsAudio,
+            wantsVideo,
+            devices,
+            audioDeviceId: rec && rec.audio ? rec.audio.deviceId : '',
+            videoDeviceId: rec && rec.video ? rec.video.deviceId : ''
+          });
+          try { callback(!!(res && res.allowed)); } catch { /* ignore */ }
+        })().catch(() => { try { callback(false); } catch { /* ignore */ } });
+        return;
+      }
+      if (permission === 'notifications' || permission === 'fullscreen') {
+        if (!origin || isInternalKleverPage(wc)) { callback(true); return; }
+        const rec = permissionRecord(origin, false);
+        if (rec && rec[permission]) { callback(true); return; }
+        requestPermission({
+          kind: permission,
+          wc,
+          wcId: wc ? wc.id : -1,
+          origin
+        }).then((res) => { try { callback(!!(res && res.allowed)); } catch { /* ignore */ } })
+          .catch(() => { try { callback(false); } catch { /* ignore */ } });
+        return;
+      }
+      callback(true);
+    } catch {
+      try { callback(false); } catch { /* ignore */ }
     }
-    callback(true);
   });
 
-  ses.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
+  ses.setPermissionCheckHandler((wc, permission, requestingOrigin, details) => {
+    if (isInternalKleverPage(wc)) return true;
+    if (permission === 'media' && wc && permProbe && permProbe.wcId === wc.id && Date.now() < permProbe.until) {
+      const probeOrigin = permissionOrigin(requestingOrigin || (details && details.requestingUrl) || '');
+      if (!permProbe.origin || !probeOrigin || probeOrigin === permProbe.origin) return true;
+    }
     if (permission === 'media') {
-      if (isInternalPage(wc)) return true;
-      try {
-        const u = decodeURIComponent(String(requestingOrigin || ''));
-        return u.startsWith('file://') && /\/ui\/[a-z]+\.html/.test(u);
-      } catch { return false; }
+      const origin = permissionOrigin(requestingOrigin || (details && details.requestingUrl) || '');
+      if (!origin) return false;
+      const type = details && details.mediaType;
+      if (type === 'audio') return hasMediaGrant(origin, true, false);
+      if (type === 'video') return hasMediaGrant(origin, false, true);
+      return hasMediaGrant(origin, true, false) && hasMediaGrant(origin, false, true);
+    }
+    if (permission === 'notifications' || permission === 'fullscreen') {
+      const origin = permissionOrigin(requestingOrigin || (details && details.requestingUrl) || '');
+      const rec = permissionRecord(origin, false);
+      return !!(rec && rec[permission]);
     }
     return true;
   });
