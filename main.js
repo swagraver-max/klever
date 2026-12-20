@@ -1108,6 +1108,14 @@ function hasMediaGrant(origin, audio, video) {
   return !!(audio || video);
 }
 
+function isMediaDenied(origin, audio, video) {
+  const rec = permissionRecord(origin, false);
+  if (!rec) return false;
+  if (audio && rec.audioDenied) return true;
+  if (video && rec.videoDenied) return true;
+  return false;
+}
+
 function permissionDeviceList(raw) {
   const out = { audio: [], video: [] };
   const seen = { audio: new Set(), video: new Set() };
@@ -1326,9 +1334,36 @@ ipcMain.handle('perm:decide', (e, raw) => {
     } else if (req.kind === 'fullscreen') {
       rec.fullscreen = true;
     }
+  } else {
+    const rec = permissionRecord(req.origin, true);
+    if (req.kind === 'media') {
+      if (req.wantsAudio) rec.audioDenied = true;
+      if (req.wantsVideo) rec.videoDenied = true;
+    } else if (req.kind === 'notifications') {
+      rec.notificationsDenied = true;
+    } else if (req.kind === 'fullscreen') {
+      rec.fullscreenDenied = true;
+    }
   }
   finishPermission(req, result, false);
   return { ok: true };
+});
+
+ipcMain.handle('permission:query-state', (e, rawKind) => {
+  const wc = e.sender;
+  if (!wc || wc.isDestroyed()) return 'prompt';
+  const isTab = tabs.some(t => t.view && !t.hibernated && t.view.webContents === wc);
+  let frameUrl = '';
+  try { frameUrl = (e.senderFrame && e.senderFrame.url) || wc.getURL(); } catch { frameUrl = ''; }
+  const origin = permissionOrigin(frameUrl);
+  if (!isTab || !origin) return 'prompt';
+  const rec = permissionRecord(origin, false);
+  const kind = String(rawKind || '');
+  if (kind === 'microphone') return rec && rec.audio ? 'granted' : rec && rec.audioDenied ? 'denied' : 'prompt';
+  if (kind === 'camera') return rec && rec.video ? 'granted' : rec && rec.videoDenied ? 'denied' : 'prompt';
+  if (kind === 'notifications') return rec && rec.notifications ? 'granted' : rec && rec.notificationsDenied ? 'denied' : 'prompt';
+  if (kind === 'fullscreen') return rec && rec.fullscreen ? 'granted' : rec && rec.fullscreenDenied ? 'denied' : 'prompt';
+  return 'prompt';
 });
 
 ipcMain.handle('permission:media-request', async (e, info) => {
@@ -1350,6 +1385,7 @@ ipcMain.handle('permission:media-request', async (e, info) => {
       videoDeviceId: rec && rec.video ? rec.video.deviceId : ''
     };
   }
+  if (isMediaDenied(origin, wantsAudio, wantsVideo)) return { allowed: false, denied: true };
   const devices = await probeMediaDevices(wc, origin);
   const result = await requestPermission({
     kind: 'media',
@@ -1386,6 +1422,10 @@ function setupMediaPermissions() {
           callback(true);
           return;
         }
+        if (isMediaDenied(origin, wantsAudio, wantsVideo)) {
+          callback(false);
+          return;
+        }
         const rec = permissionRecord(origin, false);
         (async () => {
           const devices = await probeMediaDevices(wc, origin);
@@ -1408,6 +1448,7 @@ function setupMediaPermissions() {
         if (!origin || isInternalKleverPage(wc)) { callback(true); return; }
         const rec = permissionRecord(origin, false);
         if (rec && rec[permission]) { callback(true); return; }
+        if (rec && rec[permission + 'Denied']) { callback(false); return; }
         requestPermission({
           kind: permission,
           wc,

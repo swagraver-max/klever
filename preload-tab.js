@@ -116,7 +116,8 @@ if (isWebPage) {
     media: (info) => ipcRenderer.invoke('permission:media-request', {
       audio: !!(info && info.audio),
       video: !!(info && info.video)
-    })
+    }),
+    permissionState: (name) => ipcRenderer.invoke('permission:query-state', String(name || ''))
   });
 
   const mediaPermissionPatch = `(() => {
@@ -167,6 +168,41 @@ if (isWebPage) {
           throw err;
         }
       };
+      const perms = navigator.permissions;
+      if (perms && typeof perms.query === 'function' && !perms.__kleverPermissionQueried) {
+        try { Object.defineProperty(perms, '__kleverPermissionQueried', { value: true, configurable: true }); }
+        catch (e) { perms.__kleverPermissionQueried = true; }
+        const origQuery = perms.query.bind(perms);
+        const makeStatus = (name, state) => {
+          const listeners = [];
+          return {
+            name: name,
+            state: state,
+            onchange: null,
+            addEventListener(type, fn) {
+              if (type === 'change' && typeof fn === 'function' && listeners.indexOf(fn) < 0) listeners.push(fn);
+            },
+            removeEventListener(type, fn) {
+              const i = listeners.indexOf(fn);
+              if (i >= 0) listeners.splice(i, 1);
+            },
+            dispatchEvent(ev) {
+              try { if (typeof this.onchange === 'function') this.onchange(ev); } catch (e) {}
+              listeners.slice().forEach(fn => { try { fn.call(this, ev); } catch (e) {} });
+              return true;
+            }
+          };
+        };
+        perms.query = function(desc) {
+          const name = desc && desc.name;
+          if ((name === 'microphone' || name === 'camera' || name === 'notifications') && bridge && typeof bridge.permissionState === 'function') {
+            return Promise.resolve(bridge.permissionState(name))
+              .then(state => makeStatus(name, state === 'granted' || state === 'denied' ? state : 'prompt'))
+              .catch(() => origQuery(desc));
+          }
+          return origQuery(desc);
+        };
+      }
     } catch (e) {}
   })();`;
 
