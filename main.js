@@ -6,7 +6,6 @@ const {
 } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
-const os = require('node:os');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const importer = require('./importer');
@@ -53,18 +52,27 @@ const SUBSCRIPTION_TIERS = {
   plus: { id: 'plus', name: 'Клевер Плюс' },
   pro: { id: 'pro', name: 'Клевер Плюс Про' }
 };
-const DEVELOPER_USERNAMES = ['artem', 'swagraver-max'];
+const DEVELOPER_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAyMYJAgpOTcxKlifi5XZ3SXbMJ3jqNNcLVDsUF+Wp+88=
+-----END PUBLIC KEY-----`;
+const DEVELOPER_COOKIE = 'klever-developer-v1';
+const DEVELOPER_KEY_FILE = 'developer.sig';
 
 function isDeveloperProfile() {
-  const flag = String(process.env.KLEVER_DEVELOPER || '').trim().toLowerCase();
-  if (flag === '1' || flag === 'true' || flag === 'yes') return true;
-  if (flag === '0' || flag === 'false' || flag === 'no') return false;
   try {
-    const user = String(os.userInfo().username || process.env.USERNAME || '').trim().toLowerCase();
-    return DEVELOPER_USERNAMES.includes(user);
-  } catch {
-    return false;
-  }
+    const key = crypto.createPublicKey(DEVELOPER_PUBLIC_KEY);
+    const files = [path.join(app.getPath('userData'), DEVELOPER_KEY_FILE)];
+    if (process.env.KLEVER_DEVELOPER_KEY) files.push(String(process.env.KLEVER_DEVELOPER_KEY));
+    for (const file of files) {
+      let raw = '';
+      try { raw = fs.readFileSync(file, 'utf8').trim(); } catch { continue; }
+      if (!raw) continue;
+      const sig = Buffer.from(raw, 'base64');
+      if (sig.length !== 64) continue;
+      if (crypto.verify(null, Buffer.from(DEVELOPER_COOKIE, 'utf8'), key, sig)) return true;
+    }
+  } catch { /* ignore */ }
+  return false;
 }
 
 function normalizeSubscription(raw) {
@@ -891,7 +899,9 @@ function handleShortcut(event, input) {
   if (ctrl && key === 'r') { stop(); wc()?.reload(); return; }
   if (key === 'f5') { stop(); wc()?.reload(); return; }
   if (key === 'f12' || (ctrl && input.shift && key === 'i')) {
-    stop(); wc()?.toggleDevTools(); return;
+    stop();
+    if (isDeveloperProfile()) wc()?.toggleDevTools();
+    return;
   }
   if (key === 'escape') { wc()?.stop(); return; }
   if (ctrl && key === 'tab') { stop(); cycleTab(input.shift ? -1 : 1); return; }
@@ -976,7 +986,7 @@ function buildContextMenu(tab, params) {
     { label: 'Обновить', click: () => wc.reload() },
     { type: 'separator' },
     { label: 'Исходный код страницы', click: () => createTab('view-source:' + wc.getURL(), true) },
-    { label: 'Просмотр', click: () => wc.toggleDevTools() }
+    ...(isDeveloperProfile() ? [{ label: 'Просмотр', click: () => wc.toggleDevTools() }] : [])
   );
 
   Menu.buildFromTemplate(items).popup({ window: win });
@@ -4402,7 +4412,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
     else if (act === 'plans') { if (isDeveloperProfile()) createTab(PLANS, true); }
     else if (act === 'about') createTab(ABOUT, true);
     else if (act === 'reload') activeTab()?.view?.webContents.reload();
-    else if (act === 'devtools') activeTab()?.view?.webContents.toggleDevTools();
+    else if (act === 'devtools') { if (isDeveloperProfile()) activeTab()?.view?.webContents.toggleDevTools(); }
     else if (act === 'zoomin') zoomBy(.5);
     else if (act === 'zoomout') zoomBy(-.5);
     else if (act === 'zoomreset') activeTab()?.view?.webContents.setZoomLevel(0);
@@ -4445,7 +4455,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
   else if (act === 'zoomin') zoomBy(0.5);
   else if (act === 'zoomout') zoomBy(-0.5);
   else if (act === 'zoomreset') wc.setZoomLevel(0);
-  else if (act === 'devtools') wc.toggleDevTools();
+  else if (act === 'devtools') { if (isDeveloperProfile()) wc.toggleDevTools(); }
 });
 
 /* ---------------------------------------------------------- downloads popup */
@@ -4957,7 +4967,7 @@ ipcMain.on('newtab:open', (e, url) => {
 
 ipcMain.on('app:quit', () => { quitting = true; app.quit(); });
 
-ipcMain.on('app:devtools', () => activeTab()?.view?.webContents.toggleDevTools());
+ipcMain.on('app:devtools', () => { if (isDeveloperProfile()) activeTab()?.view?.webContents.toggleDevTools(); });
 
 ipcMain.on('app:open-external', (_e, url) => { if (url) shell.openExternal(url); });
 

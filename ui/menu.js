@@ -16,6 +16,7 @@ const planName = document.getElementById('planName');
 const planHint = document.getElementById('planHint');
 const subCard = document.getElementById('subCard');
 const plansQuickBtn = document.getElementById('plansQuickBtn');
+const devtoolsBtn = document.getElementById('devtoolsBtn');
 
 let engine = 'google';
 let theme = T ? T.cached() || T.DEFAULT_THEME : '';
@@ -69,6 +70,7 @@ function renderDeveloperMode(isDev) {
   const show = isDev === true;
   if (subCard) subCard.hidden = !show;
   if (plansQuickBtn) plansQuickBtn.hidden = !show;
+  if (devtoolsBtn) devtoolsBtn.hidden = !show;
 }
 
 function renderPlan(plan) {

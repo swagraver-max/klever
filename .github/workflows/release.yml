@@ -25,6 +25,9 @@ jobs:
       - name: Download Electron binary
         run: node node_modules/electron/install.js
 
+      - name: Install rcedit
+        run: npm install --no-save rcedit@5.0.2
+
       - name: Package Klever portable
         shell: pwsh
         run: |
@@ -43,6 +46,7 @@ jobs:
           New-Item -ItemType Directory -Path (Join-Path $app 'node_modules') -Force | Out-Null
           Copy-Item 'node_modules\sherpa-onnx-node' (Join-Path $app 'node_modules\sherpa-onnx-node') -Recurse -Force
           Copy-Item 'node_modules\sherpa-onnx-win-x64' (Join-Path $app 'node_modules\sherpa-onnx-win-x64') -Recurse -Force
+          node .github\patch-exe.mjs "$stage\Klever.exe"
           New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
           Compress-Archive -Path $stage -DestinationPath 'dist\Klever-win64.zip' -CompressionLevel Optimal -Force
 
