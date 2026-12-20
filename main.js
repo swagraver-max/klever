@@ -4654,7 +4654,8 @@ function dropVoiceSession() {
 }
 
 ipcMain.handle('voice:start', (e) => {
-  if (!isInternalSender(e)) return { ok: false, error: 'Доступно только на внутренних страницах Клевера' };
+  const isTabPage = !!(e.sender && tabs.some(t => t.view && !t.hibernated && t.view.webContents === e.sender));
+  if (!isInternalSender(e) && !isTabPage) return { ok: false, error: 'Доступно только на страницах Клевера' };
   try {
     dropVoiceSession();
     const sender = e.sender;

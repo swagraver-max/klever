@@ -1,5 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
 
 // Bridges are exposed only for the built-in pages (file:// inside /ui).
 const isLocal = typeof location !== 'undefined' && location.protocol === 'file:';
@@ -112,12 +114,28 @@ if (isLocal) {
 /* --------------------------------------- разрешения сайтов (микрофон/камера) */
 
 if (isWebPage) {
+  let speechEventSink = null;
+  const emitSpeechEvent = (payload) => {
+    if (typeof speechEventSink !== 'function') return;
+    try { speechEventSink(payload); } catch { /* ignore */ }
+  };
+  ipcRenderer.on('voice:partial', (_e, p) => emitSpeechEvent({ type: 'partial', text: p && p.text ? String(p.text) : '' }));
+  ipcRenderer.on('voice:result', (_e, p) => emitSpeechEvent({ type: 'result', text: p && p.text ? String(p.text) : '', auto: !!(p && p.auto) }));
+  ipcRenderer.on('voice:error', (_e, p) => emitSpeechEvent({ type: 'error', error: p && p.error ? String(p.error) : 'voice-error' }));
+
   contextBridge.exposeInMainWorld('__kleverPermissionBridge', {
     media: (info) => ipcRenderer.invoke('permission:media-request', {
       audio: !!(info && info.audio),
       video: !!(info && info.video)
     }),
-    permissionState: (name) => ipcRenderer.invoke('permission:query-state', String(name || ''))
+    permissionState: (name) => ipcRenderer.invoke('permission:query-state', String(name || '')),
+    speech: {
+      start: () => ipcRenderer.invoke('voice:start'),
+      audio: (samples) => ipcRenderer.send('voice:audio', samples),
+      stop: () => ipcRenderer.invoke('voice:stop'),
+      cancel: () => ipcRenderer.send('voice:cancel'),
+      onEvent: (cb) => { speechEventSink = typeof cb === 'function' ? cb : null; }
+    }
   });
 
   const mediaPermissionPatch = `(() => {
@@ -207,6 +225,10 @@ if (isWebPage) {
   })();`;
 
   webFrame.executeJavaScript(mediaPermissionPatch).catch(() => {});
+  try {
+    const speechPolyfill = fs.readFileSync(path.join(__dirname, 'speech-polyfill.js'), 'utf8');
+    webFrame.executeJavaScript(speechPolyfill).catch(() => {});
+  } catch { /* ignore */ }
 }
 
 /* ------------------------------- content_scripts: сохранение chrome.storage */
