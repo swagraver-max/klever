@@ -412,31 +412,47 @@ function detach(view) {
   try { win.contentView.removeChildView(view); } catch { /* ignore */ }
 }
 
-const NEWTAB_ICON = 'data:image/svg+xml;base64,' + Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f1a16"/><g fill="#3ce39a"><circle cx="12" cy="12" r="5.4"/><circle cx="20" cy="12" r="5.4"/><circle cx="12" cy="20" r="5.4"/><circle cx="20" cy="20" r="5.4"/><rect x="15" y="18" width="2.2" height="10" rx="1.1"/></g></svg>`
-).toString('base64');
+const FAVICON_ACCENTS = {
+  violet: '#a99ef0',
+  emerald: '#7fc3a0',
+  ocean: '#7eb4d9',
+  sunset: '#d99a72',
+  rose: '#d39ab8',
+  midnight: '#94a9dc',
+  gold: '#d6b57a',
+  crimson: '#d68d98'
+};
+
+function faviconAccent() {
+  return FAVICON_ACCENTS[data.theme] || FAVICON_ACCENTS[THEMES.DEFAULT_THEME];
+}
+
+function newtabIcon() {
+  const accent = faviconAccent();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1b1e24"/><g fill="${accent}"><circle cx="12" cy="12" r="5.4"/><circle cx="20" cy="12" r="5.4"/><circle cx="12" cy="20" r="5.4"/><circle cx="20" cy="20" r="5.4"/><rect x="15" y="18" width="2.2" height="10" rx="1.1"/></g></svg>`;
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+}
 
 function svgIcon(markup) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#131c19"/>${markup}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1b1e24"/>${markup}</svg>`;
   return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 }
 
 const FAVICONS = {
-  klever: NEWTAB_ICON,
-  globe: svgIcon('<circle cx="16" cy="16" r="8.6" fill="none" stroke="#9fb8b1" stroke-width="1.8"/><path d="M7.4 16h17.2M16 7.4c3 2.6 3 14.6 0 17.2M16 7.4c-3 2.6-3 14.6 0 17.2" fill="none" stroke="#9fb8b1" stroke-width="1.5"/>'),
-  extensions: svgIcon('<path d="M13.2 6.2a1.9 1.9 0 0 1 3.8 0V7.4h2.8a1.3 1.3 0 0 1 1.3 1.3v2.8h-.9a1.9 1.9 0 0 0 0 3.8h.9v4a1.3 1.3 0 0 1-1.3 1.3h-4v-.9a1.9 1.9 0 0 0-3.8 0v.9h-2.8a1.3 1.3 0 0 1-1.3-1.3v-2.8h.9a1.9 1.9 0 0 0 0-3.8h-.9V8.7a1.3 1.3 0 0 1 1.3-1.3h3v-1.2z" fill="none" stroke="#9fb8b1" stroke-width="1.6" stroke-linejoin="round"/>'),
-  settings: svgIcon('<circle cx="16" cy="16" r="3.2" fill="none" stroke="#9fb8b1" stroke-width="1.8"/><path d="M16 7.2v2.6M16 22.2v2.6M7.2 16h2.6M22.2 16h2.6M9.8 9.8l1.8 1.8M20.4 20.4l1.8 1.8M22.2 9.8l-1.8 1.8M11.6 20.4l-1.8 1.8" stroke="#9fb8b1" stroke-width="1.8" stroke-linecap="round"/>'),
-  about: svgIcon('<circle cx="16" cy="16" r="8.6" fill="none" stroke="#9fb8b1" stroke-width="1.8"/><path d="M16 14.4v6.2" stroke="#9fb8b1" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="10.8" r="1.2" fill="#9fb8b1"/>'),
-  downloads: svgIcon('<path d="M16 7.4v10.2M11.4 13.4L16 18l4.6-4.6" fill="none" stroke="#9fb8b1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.4 22.8h15.2" stroke="#9fb8b1" stroke-width="2" stroke-linecap="round"/>'),
-  menu: svgIcon('<path d="M8.4 10.4h15.2M8.4 16h15.2M8.4 21.6h15.2" stroke="#9fb8b1" stroke-width="2.2" stroke-linecap="round"/>'),
-  plans: svgIcon('<path d="M16 7.4l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z" fill="none" stroke="#ffd166" stroke-width="1.7" stroke-linejoin="round"/>')
+  globe: svgIcon('<circle cx="16" cy="16" r="8.6" fill="none" stroke="#a3aab5" stroke-width="1.8"/><path d="M7.4 16h17.2M16 7.4c3 2.6 3 14.6 0 17.2M16 7.4c-3 2.6-3 14.6 0 17.2" fill="none" stroke="#a3aab5" stroke-width="1.5"/>'),
+  extensions: svgIcon('<path d="M13.2 6.2a1.9 1.9 0 0 1 3.8 0V7.4h2.8a1.3 1.3 0 0 1 1.3 1.3v2.8h-.9a1.9 1.9 0 0 0 0 3.8h.9v4a1.3 1.3 0 0 1-1.3 1.3h-4v-.9a1.9 1.9 0 0 0-3.8 0v.9h-2.8a1.3 1.3 0 0 1-1.3-1.3v-2.8h.9a1.9 1.9 0 0 0 0-3.8h-.9V8.7a1.3 1.3 0 0 1 1.3-1.3h3v-1.2z" fill="none" stroke="#a3aab5" stroke-width="1.6" stroke-linejoin="round"/>'),
+  settings: svgIcon('<circle cx="16" cy="16" r="3.2" fill="none" stroke="#a3aab5" stroke-width="1.8"/><path d="M16 7.2v2.6M16 22.2v2.6M7.2 16h2.6M22.2 16h2.6M9.8 9.8l1.8 1.8M20.4 20.4l1.8 1.8M22.2 9.8l-1.8 1.8M11.6 20.4l-1.8 1.8" stroke="#a3aab5" stroke-width="1.8" stroke-linecap="round"/>'),
+  about: svgIcon('<circle cx="16" cy="16" r="8.6" fill="none" stroke="#a3aab5" stroke-width="1.8"/><path d="M16 14.4v6.2" stroke="#a3aab5" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="10.8" r="1.2" fill="#a3aab5"/>'),
+  downloads: svgIcon('<path d="M16 7.4v10.2M11.4 13.4L16 18l4.6-4.6" fill="none" stroke="#a3aab5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.4 22.8h15.2" stroke="#a3aab5" stroke-width="2" stroke-linecap="round"/>'),
+  menu: svgIcon('<path d="M8.4 10.4h15.2M8.4 16h15.2M8.4 21.6h15.2" stroke="#a3aab5" stroke-width="2.2" stroke-linecap="round"/>'),
+  plans: svgIcon('<path d="M16 7.4l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z" fill="none" stroke="#d6b57a" stroke-width="1.7" stroke-linejoin="round"/>')
 };
 
 function faviconForUrl(url) {
   const u = String(url || '');
   const page = localUiPage(u);
-  if (u === NEWTAB || page === 'newtab') return FAVICONS.klever;
-  if (u === ONBOARDING || page === 'onboarding') return FAVICONS.klever;
+  if (u === NEWTAB || page === 'newtab') return newtabIcon();
+  if (u === ONBOARDING || page === 'onboarding') return newtabIcon();
   if (u === PLANS || page === 'plans') return FAVICONS.plans;
   if (u === ABOUT || page === 'about') return FAVICONS.about;
   if (u === SETTINGS || page === 'settings') return FAVICONS.settings;
@@ -881,6 +897,13 @@ function setTheme(id) {
     try { u = wc.getURL(); } catch { /* ignore */ }
     if (/^file:\/\//.test(u) && /\/ui\/[a-z]+\.html/.test(u)) wc.send('theme:update', next);
   }
+  let iconChanged = false;
+  for (const t of tabs) {
+    if (!localUiPage(t.url)) continue;
+    const icon = faviconForUrl(t.url);
+    if (icon && icon !== t.favicon) { t.favicon = icon; iconChanged = true; }
+  }
+  if (iconChanged) broadcast();
   if (suggestWin && !suggestWin.isDestroyed()) suggestWin.webContents.send('theme:update', next);
   if (dlWin && !dlWin.isDestroyed()) dlWin.webContents.send('theme:update', next);
   if (extWin && !extWin.isDestroyed()) extWin.webContents.send('theme:update', next);
