@@ -181,6 +181,7 @@ let data = {
   engine: 'google',
   theme: THEMES.DEFAULT_THEME,
   background: 'mountains',
+  customBackground: '',
   downloads: [],
   quickLinks: DEFAULT_LINKS.slice(),
   session: [],
@@ -204,6 +205,75 @@ let data = {
     cssRules: []
   }
 };
+
+/* --- исправление кракозябр (UTF-8, ошибочно прочитанный как Windows-1251) --- */
+let cp1251RevMap = null;
+
+function cp1251Reverse() {
+  if (cp1251RevMap) return cp1251RevMap;
+  const map = new Map();
+  try {
+    const dec = new TextDecoder('windows-1251');
+    for (let b = 0; b < 256; b++) {
+      const ch = dec.decode(Uint8Array.of(b));
+      if (ch && ch !== '\uFFFD' && !map.has(ch)) map.set(ch, b);
+    }
+  } catch { /* ignore */ }
+  cp1251RevMap = map;
+  return map;
+}
+
+function repairMojibake(value) {
+  const s = String(value ?? '');
+  if (!s || !/[\u0400-\u045F]/.test(s)) return s;
+  const rev = cp1251Reverse();
+  if (!rev.size) return s;
+  const bytes = [];
+  for (const ch of s) {
+    const b = rev.get(ch);
+    if (b === undefined) return s;
+    bytes.push(b);
+  }
+  try {
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes));
+    if (decoded && decoded !== s && /[\u0400-\u04FFA-Za-z]/.test(decoded)) return decoded;
+  } catch { /* не двойная кодировка */ }
+  return s;
+}
+
+const BACKGROUND_IDS = ['mountains', 'sakura', 'blossom', 'minecraft'];
+const MAX_BG_IMAGE_CHARS = 24 * 1024 * 1024;
+
+function sanitizeBackgroundImage(value) {
+  const s = typeof value === 'string' ? value.trim() : '';
+  if (!s) return '';
+  if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml|bmp|avif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) {
+    return s.length <= MAX_BG_IMAGE_CHARS ? s : '';
+  }
+  if (/^https?:\/\/[^\s"'()<>]+$/i.test(s) && s.length <= 2048) return s;
+  return '';
+}
+
+function backgroundPayload() {
+  const allowed = BACKGROUND_IDS.includes(data.background) || data.background === 'custom';
+  if (!allowed || (data.background === 'custom' && !data.customBackground)) {
+    return { id: 'mountains', custom: data.customBackground || '' };
+  }
+  return { id: data.background, custom: data.customBackground || '' };
+}
+
+function pushBackgroundUpdate() {
+  const payload = backgroundPayload();
+  push('background:update', payload);
+  for (const t of tabs) {
+    if (t.hibernated || !t.view) continue;
+    try {
+      const u = t.view.webContents.getURL();
+      if (localUiPage(u) === 'newtab') t.view.webContents.send('background:update', payload);
+    } catch { /* ignore */ }
+  }
+  if (menuWin && !menuWin.isDestroyed()) menuWin.webContents.send('background:update', payload);
+}
 
 function loadData() {
   try {
@@ -235,7 +305,25 @@ function loadData() {
     data.settings.memGuard = data.settings.memGuard !== false;
     data.settings.bookmarksBar = data.settings.bookmarksBar !== false;
     if (!THEMES.isValid(data.theme)) data.theme = THEMES.DEFAULT_THEME;
-    if (!['mountains', 'sakura', 'blossom', 'minecraft'].includes(data.background)) data.background = 'mountains';
+    let repaired = false;
+    if (!Array.isArray(data.quickLinks) || !data.quickLinks.length) data.quickLinks = DEFAULT_LINKS.slice();
+    data.quickLinks = data.quickLinks.filter(l => l && typeof l === 'object' && typeof l.url === 'string');
+    for (const link of data.quickLinks) {
+      if (typeof link.title !== 'string') link.title = '';
+      const fixed = repairMojibake(link.title);
+      if (fixed !== link.title) { link.title = fixed; repaired = true; }
+    }
+    for (const list of [data.bookmarks, data.history]) {
+      for (const item of list) {
+        if (item && typeof item.title === 'string') {
+          const fixed = repairMojibake(item.title);
+          if (fixed !== item.title) { item.title = fixed; repaired = true; }
+        }
+      }
+    }
+    data.customBackground = sanitizeBackgroundImage(data.customBackground);
+    if (![...BACKGROUND_IDS, 'custom'].includes(data.background)) data.background = 'mountains';
+    if (data.background === 'custom' && !data.customBackground) data.background = 'mountains';
     if (!Array.isArray(data.downloads)) data.downloads = [];
     data.downloads = data.downloads.filter(d => d && typeof d === 'object' && typeof d.id === 'string');
     for (const d of data.downloads) {
@@ -243,6 +331,7 @@ function loadData() {
       if (d.state === 'progressing' || d.state === 'paused') { d.state = 'interrupted'; d.paused = false; }
       d.speed = 0;
     }
+    if (repaired) saveData();
   } catch { /* first run */ }
   if (!data.onboarding || typeof data.onboarding !== 'object' || Array.isArray(data.onboarding)) {
     data.onboarding = { version: '', done: false, completedAt: 0, provider: '' };
@@ -420,7 +509,23 @@ const FAVICON_ACCENTS = {
   rose: '#d39ab8',
   midnight: '#94a9dc',
   gold: '#d6b57a',
-  crimson: '#d68d98'
+  crimson: '#d68d98',
+  coral: '#dfa49a',
+  tangerine: '#d8ad85',
+  honey: '#d5bc7b',
+  lime: '#b2d57b',
+  forest: '#7fd29f',
+  teal: '#7bd5ca',
+  cyan: '#7bc5d5',
+  sky: '#9bb9df',
+  indigo: '#a9a8e3',
+  plum: '#c29be0',
+  magenta: '#df9bd5',
+  sakura: '#e4aabe',
+  terracotta: '#d58e7b',
+  sand: '#d9b98a',
+  graphite: '#9aa7b8',
+  mint: '#86d9be'
 };
 
 function faviconAccent() {
@@ -910,19 +1015,25 @@ function setTheme(id) {
 }
 
 function setBackground(id) {
-  const allowed = ['mountains', 'sakura', 'blossom', 'minecraft'];
-  const next = allowed.includes(String(id)) ? String(id) : 'mountains';
+  const allowed = [...BACKGROUND_IDS, 'custom'];
+  let next = allowed.includes(String(id)) ? String(id) : 'mountains';
+  if (next === 'custom' && !data.customBackground) next = 'mountains';
   data.background = next;
   saveData();
-  push('background:update', next);
-  for (const t of tabs) {
-    if (t.hibernated || !t.view) continue;
-    try {
-      const u = t.view.webContents.getURL();
-      if (localUiPage(u) === 'newtab') t.view.webContents.send('background:update', next);
-    } catch { /* ignore */ }
-  }
-  if (menuWin && !menuWin.isDestroyed()) menuWin.webContents.send('background:update', next);
+  pushBackgroundUpdate();
+  pushInternalState();
+}
+
+function setCustomBackground(value) {
+  const clean = sanitizeBackgroundImage(value);
+  const had = !!data.customBackground;
+  data.customBackground = clean;
+  if (!clean && data.background === 'custom') data.background = 'mountains';
+  else if (clean) data.background = 'custom';
+  saveData();
+  pushBackgroundUpdate();
+  pushInternalState();
+  return clean || (!had ? '' : '');
 }
 
 /* -------------------------------------------------------------- shortcuts */
@@ -2766,6 +2877,9 @@ function openExtensionsPage(tabName, site) {
 function internalState() {
   return {
     settings: { ...data.settings },
+    theme: data.theme,
+    background: data.background,
+    customBackground: data.customBackground || '',
     memory: {
       usedMb: currentMemoryMb(),
       limitMb: Number(data.settings.memLimitMb) || 500,
@@ -3031,6 +3145,9 @@ ipcMain.handle('internal:set-settings', (e, patch) => {
   const s = data.settings;
   const p = patch && typeof patch === 'object' ? patch : {};
 
+  if (typeof p.theme === 'string' && THEMES.isValid(p.theme)) setTheme(p.theme);
+  if (typeof p.customBackground === 'string') setCustomBackground(p.customBackground);
+  if (typeof p.background === 'string' && p.background !== data.background) setBackground(p.background);
   if (typeof p.optimize === 'boolean') s.optimize = p.optimize;
   if (typeof p.bookmarksBar === 'boolean') {
     s.bookmarksBar = p.bookmarksBar;
@@ -4831,11 +4948,12 @@ ipcMain.handle('menu:state', () => ({
   engine: data.engine,
   theme: data.theme,
   background: data.background,
+  customBackground: data.customBackground || '',
   version: app.getVersion(),
   developer: isDeveloperProfile(),
   plan: subscriptionState()
 }));
-ipcMain.handle('background:current', () => data.background || 'mountains');
+ipcMain.handle('background:current', () => backgroundPayload());
 
 ipcMain.on('menu:tab-act', (e, rawAct) => {
   if (menuWin && !menuWin.isDestroyed() && e.sender === menuWin.webContents) {

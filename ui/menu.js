@@ -66,6 +66,17 @@ function markBackground() {
   for (const btn of document.querySelectorAll('.bg-choice')) btn.classList.toggle('on', btn.dataset.bg === background);
 }
 
+function ensureCustomBgButton() {
+  const box = document.getElementById('backgrounds');
+  if (!box || box.querySelector('.bg-choice[data-bg="custom"]')) return;
+  const btn = document.createElement('button');
+  btn.className = 'bg-choice';
+  btn.dataset.bg = 'custom';
+  btn.title = 'Своя картинка из Настроек → Оформление';
+  btn.textContent = 'Своя';
+  box.appendChild(btn);
+}
+
 function renderDeveloperMode(isDev) {
   const show = isDev === true;
   if (subCard) subCard.hidden = !show;
@@ -252,6 +263,7 @@ if (api) {
       if (s.engine) engine = s.engine;
       if (T && T.isValid(s.theme)) theme = s.theme;
       if (s.background) background = s.background;
+      if (s.customBackground) ensureCustomBgButton();
       if (s.version && versionSub) versionSub.textContent = 'Клевер ' + s.version + ' · движок Chromium';
       renderDeveloperMode(s.developer === true);
       if (s.plan) renderPlan(s.plan);

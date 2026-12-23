@@ -2,6 +2,7 @@
 
 (function () {
   const bridge = window.kleverInternal;
+  const T = window.KleverThemes;
   const $ = (id) => document.getElementById(id);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
@@ -84,6 +85,7 @@
     if (!next) return;
     state = next;
     renderOptimize();
+    renderAppearance();
     renderBookmarks();
     renderHistory();
     renderPasswords();
@@ -558,6 +560,229 @@
     applyState(await bridge.clearImported('passwords'));
     toast('Пароли удалены');
   });
+
+  /* --------------------------------------------------------- appearance */
+
+  const BG_CARDS = [
+    { id: 'mountains', name: 'Горы' },
+    { id: 'sakura', name: 'Сакура' },
+    { id: 'blossom', name: 'Цветение' },
+    { id: 'minecraft', name: 'Minecraft' }
+  ];
+  const BG_MAX_FILE = 8 * 1024 * 1024;
+  const BG_MIME_BY_EXT = {
+    svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+    webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp', avif: 'image/avif'
+  };
+  const appState = { theme: 'violet', background: 'mountains', customBackground: '' };
+
+  function setBgNote(text, isError) {
+    const el = $('bgNote');
+    if (!el) return;
+    if (text) el.textContent = text;
+    el.classList.toggle('error', !!isError);
+  }
+
+  function cssUrl(value) {
+    return 'url("' + String(value || '').replace(/"/g, '%22').replace(/[\r\n]/g, '') + '")';
+  }
+
+  function renderThemePick() {
+    const grid = $('themePickGrid');
+    if (!grid || !T) return;
+    if (!grid.children.length) {
+      for (const t of T.THEMES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-pick';
+        btn.dataset.theme = t.id;
+        btn.setAttribute('role', 'radio');
+        btn.title = t.hint || t.name;
+        const sw = document.createElement('span');
+        sw.className = 'theme-pick-sw';
+        sw.style.background = `linear-gradient(135deg, ${t.c2}, ${t.accent2 || t.accent} 52%, ${t.c1})`;
+        const nm = document.createElement('span');
+        nm.className = 'theme-pick-nm';
+        nm.textContent = t.name;
+        btn.append(sw, nm);
+        grid.appendChild(btn);
+      }
+    }
+    for (const btn of grid.querySelectorAll('.theme-pick')) {
+      const on = btn.dataset.theme === appState.theme;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+  }
+
+  function renderBgPick() {
+    const grid = $('bgPickGrid');
+    if (!grid) return;
+    const custom = appState.customBackground || '';
+    const items = BG_CARDS.map(b => ({ ...b, thumb: 'bg-thumb-' + b.id }));
+    items.push({ id: 'custom', name: custom ? 'Своя картинка' : 'Своя (не задана)', thumb: '', custom: true });
+    grid.textContent = '';
+    for (const item of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bg-pick' + (item.thumb ? ' ' + item.thumb : '');
+      btn.dataset.bg = item.id;
+      btn.setAttribute('role', 'radio');
+      btn.title = item.name;
+      if (item.custom) {
+        if (custom) btn.style.backgroundImage = cssUrl(custom);
+        else btn.classList.add('is-empty');
+      }
+      const label = document.createElement('span');
+      label.textContent = item.name;
+      btn.appendChild(label);
+      const on = item.id === appState.background;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      grid.appendChild(btn);
+    }
+    const preview = $('bgPreview');
+    if (preview) {
+      preview.hidden = !custom;
+      preview.style.backgroundImage = custom ? cssUrl(custom) : '';
+      preview.title = custom ? (appState.background === 'custom' ? 'Сейчас на новой вкладке' : 'Загружено, но не выбрано') : '';
+    }
+    const removeBtn = $('bgRemove');
+    if (removeBtn) removeBtn.hidden = !custom;
+  }
+
+  function renderAppearance() {
+    if (!state) return;
+    if (T && T.isValid(state.theme)) appState.theme = state.theme;
+    appState.background = state.background || 'mountains';
+    appState.customBackground = state.customBackground || '';
+    renderThemePick();
+    renderBgPick();
+  }
+
+  async function saveAppearance(patch) {
+    try {
+      const st = await bridge.setSettings(patch);
+      if (st) applyState(st);
+      return true;
+    } catch {
+      toast('Не удалось сохранить оформление');
+      return false;
+    }
+  }
+
+  const themePickGrid = $('themePickGrid');
+  if (themePickGrid) {
+    themePickGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.theme-pick');
+      if (!btn) return;
+      const id = btn.dataset.theme;
+      if (!id || id === appState.theme) return;
+      appState.theme = id;
+      if (T && typeof T.apply === 'function') { try { T.apply(id); } catch { /* ignore */ } }
+      renderThemePick();
+      saveAppearance({ theme: id });
+      toast('Тема применена');
+    });
+  }
+
+  const bgPickGrid = $('bgPickGrid');
+  if (bgPickGrid) {
+    bgPickGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bg-pick');
+      if (!btn) return;
+      const id = btn.dataset.bg;
+      if (id === 'custom' && !appState.customBackground) {
+        const f = $('bgFile');
+        if (f) f.click();
+        return;
+      }
+      if (id === appState.background) return;
+      appState.background = id;
+      renderBgPick();
+      saveAppearance({ background: id });
+      toast('Фон применён');
+    });
+  }
+
+  const bgFile = $('bgFile');
+  if (bgFile) {
+    bgFile.addEventListener('change', () => {
+      const file = bgFile.files && bgFile.files[0];
+      bgFile.value = '';
+      if (!file) return;
+      const ext = (String(file.name || '').split('.').pop() || '').toLowerCase();
+      const mime = BG_MIME_BY_EXT[ext];
+      const allowedType = /^image\/(svg\+xml|png|jpeg|webp|gif|bmp|avif)$/i.test(file.type || '');
+      if (!mime && !allowedType) {
+        setBgNote('Этот формат не поддерживается. Подойдут SVG, PNG, JPG, WebP, GIF или BMP.', true);
+        return;
+      }
+      if (file.size > BG_MAX_FILE) {
+        setBgNote('Файл больше 8 МБ — выберите картинку поменьше.', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        let dataUrl = String(reader.result || '');
+        const targetMime = allowedType ? file.type : mime;
+        if (targetMime && !/^data:image\//.test(dataUrl)) {
+          dataUrl = dataUrl.replace(/^data:[^;]*;/, 'data:' + targetMime + ';');
+        }
+        if (!/^data:image\//.test(dataUrl)) {
+          setBgNote('Не удалось подготовить картинку. Попробуйте другой файл.', true);
+          return;
+        }
+        setBgNote('Сохраняю картинку…');
+        const ok = await saveAppearance({ customBackground: dataUrl });
+        if (ok) {
+          setBgNote('Своя картинка загружена. Поддерживаются SVG, PNG, JPG, WebP, GIF и BMP до 8 МБ.');
+          toast('Фон со своей картинкой применён');
+        }
+      };
+      reader.onerror = () => setBgNote('Не удалось прочитать файл.', true);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const bgUrlApply = $('bgUrlApply');
+  const bgUrlInput = $('bgUrl');
+  if (bgUrlApply && bgUrlInput) {
+    const applyUrl = async () => {
+      const url = bgUrlInput.value.trim();
+      if (!/^https?:\/\/[^\s"']+$/i.test(url)) {
+        setBgNote('Вставьте ссылку на картинку, начинающуюся с http:// или https://', true);
+        bgUrlInput.focus();
+        return;
+      }
+      if (url.length > 2048) {
+        setBgNote('Слишком длинная ссылка.', true);
+        return;
+      }
+      setBgNote('Применяю ссылку…');
+      const ok = await saveAppearance({ customBackground: url });
+      if (ok) {
+        bgUrlInput.value = '';
+        setBgNote('Своя картинка по ссылке применена.');
+        toast('Фон по ссылке применён');
+      }
+    };
+    bgUrlApply.addEventListener('click', applyUrl);
+    bgUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); applyUrl(); }
+    });
+  }
+
+  const bgRemove = $('bgRemove');
+  if (bgRemove) {
+    bgRemove.addEventListener('click', async () => {
+      const ok = await saveAppearance({ customBackground: '' });
+      if (ok) {
+        setBgNote('Своя картинка удалена.');
+        toast('Своя картинка удалена');
+      }
+    });
+  }
 
   /* ------------------------------------------------------------- boot */
 

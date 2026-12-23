@@ -91,6 +91,152 @@
   --accent-line: rgba(214, 141, 152, .34);
 }
 
+/* Дополнительные цвета */
+
+[data-theme="coral"] {
+  --accent: #dfa49a;
+  --accent-2: #d5827b;
+  --accent-hi: #ffcec4;
+  --accent-ink: #351e20;
+  --accent-soft: rgba(223, 164, 154, 0.13);
+  --accent-line: rgba(223, 164, 154, 0.34);
+}
+
+[data-theme="tangerine"] {
+  --accent: #d8ad85;
+  --accent-2: #d5a37b;
+  --accent-hi: #ffdbb3;
+  --accent-ink: #35241a;
+  --accent-soft: rgba(216, 173, 133, 0.13);
+  --accent-line: rgba(216, 173, 133, 0.34);
+}
+
+[data-theme="honey"] {
+  --accent: #d5bc7b;
+  --accent-2: #d5b87b;
+  --accent-hi: #fdeab2;
+  --accent-ink: #322a1a;
+  --accent-soft: rgba(213, 188, 123, 0.13);
+  --accent-line: rgba(213, 188, 123, 0.34);
+}
+
+[data-theme="lime"] {
+  --accent: #b2d57b;
+  --accent-2: #afd37e;
+  --accent-hi: #e0fbb6;
+  --accent-ink: #242d1d;
+  --accent-soft: rgba(178, 213, 123, 0.13);
+  --accent-line: rgba(178, 213, 123, 0.34);
+}
+
+[data-theme="forest"] {
+  --accent: #7fd29f;
+  --accent-2: #7dd4a4;
+  --accent-hi: #b9eccc;
+  --accent-ink: #162822;
+  --accent-soft: rgba(127, 210, 159, 0.13);
+  --accent-line: rgba(127, 210, 159, 0.34);
+}
+
+[data-theme="teal"] {
+  --accent: #7bd5ca;
+  --accent-2: #7bd5d1;
+  --accent-hi: #b5f1ea;
+  --accent-ink: #132a2d;
+  --accent-soft: rgba(123, 213, 202, 0.13);
+  --accent-line: rgba(123, 213, 202, 0.34);
+}
+
+[data-theme="cyan"] {
+  --accent: #7bc5d5;
+  --accent-2: #7bbfd5;
+  --accent-hi: #bbeefa;
+  --accent-ink: #152a35;
+  --accent-soft: rgba(123, 197, 213, 0.13);
+  --accent-line: rgba(123, 197, 213, 0.34);
+}
+
+[data-theme="sky"] {
+  --accent: #9bb9df;
+  --accent-2: #7ba0d5;
+  --accent-hi: #c8e1ff;
+  --accent-ink: #18253a;
+  --accent-soft: rgba(155, 185, 223, 0.13);
+  --accent-line: rgba(155, 185, 223, 0.34);
+}
+
+[data-theme="indigo"] {
+  --accent: #a9a8e3;
+  --accent-2: #7e7bd5;
+  --accent-hi: #d1cfff;
+  --accent-ink: #1e1e39;
+  --accent-soft: rgba(169, 168, 227, 0.13);
+  --accent-line: rgba(169, 168, 227, 0.34);
+}
+
+[data-theme="plum"] {
+  --accent: #c29be0;
+  --accent-2: #ab7dd3;
+  --accent-hi: #e6cafd;
+  --accent-ink: #271c35;
+  --accent-soft: rgba(194, 155, 224, 0.13);
+  --accent-line: rgba(194, 155, 224, 0.34);
+}
+
+[data-theme="magenta"] {
+  --accent: #df9bd5;
+  --accent-2: #d27fc9;
+  --accent-hi: #f9c8f2;
+  --accent-ink: #301b32;
+  --accent-soft: rgba(223, 155, 213, 0.13);
+  --accent-line: rgba(223, 155, 213, 0.34);
+}
+
+[data-theme="sakura"] {
+  --accent: #e4aabe;
+  --accent-2: #d57b9f;
+  --accent-hi: #ffd2e3;
+  --accent-ink: #351f2d;
+  --accent-soft: rgba(228, 170, 190, 0.13);
+  --accent-line: rgba(228, 170, 190, 0.34);
+}
+
+[data-theme="terracotta"] {
+  --accent: #d58e7b;
+  --accent-2: #d38c7d;
+  --accent-hi: #f3c4b6;
+  --accent-ink: #2e1d1d;
+  --accent-soft: rgba(213, 142, 123, 0.13);
+  --accent-line: rgba(213, 142, 123, 0.34);
+}
+
+[data-theme="sand"] {
+  --accent: #d9b98a;
+  --accent-2: #c8ae88;
+  --accent-hi: #efdfc5;
+  --accent-ink: #2d2721;
+  --accent-soft: rgba(217, 185, 138, 0.13);
+  --accent-line: rgba(217, 185, 138, 0.34);
+}
+
+[data-theme="graphite"] {
+  --accent: #9aa7b8;
+  --accent-2: #9da8b3;
+  --accent-hi: #d5dce4;
+  --accent-ink: #1f2229;
+  --accent-soft: rgba(154, 167, 184, 0.13);
+  --accent-line: rgba(154, 167, 184, 0.34);
+}
+
+[data-theme="mint"] {
+  --accent: #86d9be;
+  --accent-2: #7ed3bc;
+  --accent-hi: #c6f4e5;
+  --accent-ink: #182c2b;
+  --accent-soft: rgba(134, 217, 190, 0.13);
+  --accent-line: rgba(134, 217, 190, 0.34);
+}
+
 html,
 body {
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif !important;
@@ -340,6 +486,25 @@ body[data-background="minecraft"] .photo-background::after {
   mix-blend-mode: normal !important;
 }
 
+body[data-background="custom"] .photo-background {
+  display: block !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  filter: saturate(.86) brightness(.86) !important;
+}
+
+body[data-background="custom"] .photo-background::after {
+  display: block !important;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 14, 20, .34) 0%, rgba(12, 14, 20, .5) 48%, rgba(10, 12, 17, .82) 100%) !important;
+  mix-blend-mode: normal !important;
+}
+
+body[data-background="custom"] .scene { opacity: 0 !important; }
+
 .scene::after {
   background: linear-gradient(180deg, rgba(9, 11, 16, .22), rgba(9, 11, 16, .12) 40%, rgba(9, 11, 16, .62)) !important;
 }
@@ -553,6 +718,8 @@ body[data-background="minecraft"] .photo-background::after {
   height: 28px !important;
   flex: 0 0 auto !important;
   border-radius: 7px !important;
+  background: rgba(255, 255, 255, .065) !important;
+  color: var(--text-dim) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   box-shadow: none !important;
@@ -560,9 +727,17 @@ body[data-background="minecraft"] .photo-background::after {
 }
 
 .tile-ico img {
-  width: 18px !important;
-  height: 18px !important;
+  position: static !important;
+  inset: auto !important;
+  width: 20px !important;
+  height: 20px !important;
   border-radius: 4px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+}
+
+.tile-ico.has-icon {
+  background: rgba(255, 255, 255, .085) !important;
 }
 
 .tile-name {
@@ -991,3 +1166,147 @@ body:has(.card[data-kind]) { background: transparent !important; }
 .mini-bar span { border-radius: 6px !important; background: var(--panel-2) !important; color: var(--dim) !important; }
 
 .onboarding-foot { color: var(--muted) !important; }
+
+/* ─────────────────────────── оформление в настройках ─────────────────────────── */
+
+.theme-pick-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+.theme-pick {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 6px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, .035) !important;
+  color: var(--text-dim) !important;
+  font-family: inherit !important;
+  font-size: 11.5px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  transition: background .14s ease, border-color .14s ease, color .14s ease !important;
+}
+
+.theme-pick:hover {
+  border-color: var(--line-strong) !important;
+  background: rgba(255, 255, 255, .06) !important;
+  color: var(--text) !important;
+}
+
+.theme-pick.on {
+  border-color: var(--accent-line) !important;
+  background: var(--accent-soft) !important;
+  color: var(--text) !important;
+}
+
+.theme-pick-sw {
+  display: block !important;
+  height: 26px !important;
+  border-radius: 7px !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+}
+
+.theme-pick-nm {
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.bg-pick-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+.bg-pick {
+  position: relative !important;
+  height: 78px !important;
+  padding: 8px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .6) !important;
+  background-color: var(--panel) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  transition: border-color .14s ease !important;
+}
+
+.bg-pick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(6, 8, 12, .72));
+  pointer-events: none;
+}
+
+.bg-pick span { position: relative; z-index: 1; }
+.bg-pick:hover { border-color: var(--line-strong) !important; }
+.bg-pick.on { border-color: var(--accent-line) !important; box-shadow: inset 0 0 0 1px var(--accent-line) !important; }
+
+.bg-pick.bg-thumb-mountains { background-image: linear-gradient(200deg, transparent 44%, #4b3290 44% 61%, #2a1b5e 61%), linear-gradient(180deg, #1b1046, #6b3ca8) !important; }
+.bg-pick.bg-thumb-sakura { background-image: linear-gradient(160deg, #f3b6d1, #76536f 60%, #241a30) !important; }
+.bg-pick.bg-thumb-blossom { background-image: url("../assets/background-blossom.svg?v=2") !important; background-position: left top !important; }
+.bg-pick.bg-thumb-minecraft { background-image: url("../assets/background-minecraft.svg") !important; }
+.bg-pick.is-empty {
+  border-style: dashed !important;
+  color: var(--text-dim) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015)) !important;
+}
+.bg-pick.is-empty::after { display: none !important; }
+
+.custom-bg {
+  margin-top: 16px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--line) !important;
+}
+
+.custom-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.custom-row label.btn { cursor: pointer !important; }
+.custom-or { color: var(--muted) !important; font-size: 12px !important; }
+.custom-row input[type="text"] {
+  flex: 1 1 240px !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 12.5px !important;
+}
+
+.custom-preview {
+  margin-top: 12px !important;
+  height: 120px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  background-color: var(--panel) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.custom-actions { margin-top: 10px !important; }
+#bgNote.error { color: var(--danger) !important; }
+
+@media (max-width: 640px) {
+  .bg-pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}

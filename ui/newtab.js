@@ -23,8 +23,15 @@ function tick() {
 tick();
 setInterval(tick, 10_000);
 
-function applyBackground(id) {
-  document.body.dataset.background = ['mountains', 'sakura', 'blossom', 'minecraft'].includes(id) ? id : 'mountains';
+function applyBackground(payload) {
+  const info = payload && typeof payload === 'object' ? payload : { id: payload, custom: '' };
+  const allowed = ['mountains', 'sakura', 'blossom', 'minecraft', 'custom'];
+  const custom = typeof info.custom === 'string' ? info.custom : '';
+  let id = allowed.includes(String(info.id)) ? String(info.id) : 'mountains';
+  if (id === 'custom' && !custom) id = 'mountains';
+  document.body.dataset.background = id;
+  const photo = $('photoBackground');
+  if (photo) photo.style.backgroundImage = id === 'custom' ? `url("${custom.replace(/"/g, '%22').replace(/[\r\n]/g, '')}")` : '';
 }
 if (bridge && bridge.background) bridge.background().then(applyBackground).catch(() => {});
 if (bridge && bridge.onBackground) bridge.onBackground(applyBackground);
@@ -545,25 +552,124 @@ document.addEventListener('keydown', (e) => {
 
 /* ----------------------------------------------------------- quick links */
 
-const PALETTES = [
-  ['#9dffd6', '#27c88c'],
-  ['#bfe0ff', '#4f93ff'],
-  ['#ffe0a8', '#ff9b3d'],
-  ['#ffc9d4', '#ff5c8a'],
-  ['#d9c8ff', '#8a6bff'],
-  ['#b8f5ff', '#26b6d6'],
-  ['#d7ffb0', '#7cc93c'],
-  ['#ffd0b0', '#ff7043']
+const BRAND_ICONS = [
+  {
+    match: ['google.com', 'google.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.3 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.4 34.7 44 29.8 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'
+  },
+  {
+    match: ['youtube.com', 'youtu.be'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><path d="M10 9l6 3-6 3z" fill="#fff"/></svg>'
+  },
+  {
+    match: ['github.com'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#e6e9ef" d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.4v3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>'
+  },
+  {
+    match: ['wikipedia.org'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5f6f8"/><path fill="#111" d="M5.3 7.6h3.1l1.5 6.2 1.7-6.2h1.9l1.7 6.2 1.5-6.2h2l-2.7 8.8h-2.3l-1.6-5.7-1.6 5.7H8z"/></svg>'
+  },
+  {
+    match: ['vk.com', 'vk.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0077FF"/><path fill="#fff" d="M12.9 16.7c-5.2 0-8.3-3.6-8.4-9.5h2.6c.1 4.4 2 6.3 3.6 6.7V7.2h2.5v4c1.5-.2 3.1-1.7 3.6-4h2.5c-.4 2.9-2.1 4.4-3.2 5.1 1.1.5 3 1.8 3.8 4.4h-2.7c-.5-1.7-2-3.1-3.8-3.3v3.3h-.5z"/></svg>'
+  },
+  {
+    match: ['telegram.org', 't.me', 'telegram.me'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#29A9EB"/><path fill="#fff" d="M6.6 11.7l9.4-3.7c.5-.2.9 0 .8.7l-1.6 7.6c-.1.6-.5.7-1 .4l-2.7-2-1.3 1.2c-.1.2-.3.3-.6.3l.2-2.8 5.1-4.6c.2-.2 0-.3-.3-.1l-6.3 4-2.7-.8c-.6-.2-.6-.6.1-.8z"/></svg>'
+  },
+  {
+    match: ['twitch.tv'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#9146FF" d="M4.2 3L3 6.3v11.4h4v2.6h2.6l2.6-2.6h4.2L21 13V3H4.2zm14.9 9.2l-2.6 2.6h-4.2l-2.6 2.6v-2.6H6.5V4.7h12.6v7.5z"/><path d="M12.3 7.2v4.2M16.3 7.2v4.2" stroke="#9146FF" stroke-width="1.6" stroke-linecap="round"/></svg>'
+  },
+  {
+    match: ['habr.com'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FF6D00"/><path fill="#fff" d="M7 6h2.3v4.6h5.4V6H17v12h-2.3v-5.2H9.3V18H7z"/></svg>'
+  },
+  {
+    match: ['yandex.ru', 'ya.ru', 'yandex.com'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5f6f8"/><text x="12" y="16.9" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#FC3F1D">Я</text></svg>'
+  },
+  {
+    match: ['mail.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#005FF9"/><text x="12" y="17" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#fff">@</text></svg>'
+  },
+  {
+    match: ['ok.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#EE8208"/><text x="12" y="16.4" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#fff">OK</text></svg>'
+  },
+  {
+    match: ['dzen.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#1c1f26"/><path fill="#fff" d="M12 5.2l4.6 6.8h-3v6.8h-3.2v-6.8h-3z"/></svg>'
+  },
+  {
+    match: ['rutube.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FF133A"/><path d="M9 7.6l7 4.4-7 4.4z" fill="#fff"/></svg>'
+  },
+  {
+    match: ['ozon.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#005BFF"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#fff" stroke-width="2.4"/></svg>'
+  },
+  {
+    match: ['wildberries.ru', 'wb.ru'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#CB11AB"/><path fill="#fff" d="M5.2 7.6h2l1 5.4 1.1-5.4h1.8l1.1 5.4 1-5.4h2l-1.9 8.8h-2.2l-1-4.7-1 4.7H7.1z"/></svg>'
+  },
+  {
+    match: ['steamcommunity.com', 'steampowered.com'],
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b2838"/><circle cx="15.6" cy="8.6" r="2.3" fill="none" stroke="#c7d5e0" stroke-width="1.6"/><circle cx="15.6" cy="8.6" r="0.9" fill="#c7d5e0"/><path d="M4.6 13.9l5.3 2.1" stroke="#c7d5e0" stroke-width="1.6" stroke-linecap="round"/><circle cx="10.6" cy="16.4" r="1.9" fill="none" stroke="#c7d5e0" stroke-width="1.6"/></svg>'
+  }
 ];
 
-function paletteFor(text) {
-  let hash = 0;
-  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-  return PALETTES[hash % PALETTES.length];
+function iconDataUri(svg) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function brandIconFor(host) {
+  const h = String(host || '').toLowerCase();
+  for (const item of BRAND_ICONS) {
+    if (item.match.some(m => h === m || h.endsWith('.' + m))) return iconDataUri(item.svg);
+  }
+  return '';
 }
 
 function hostOf(url) {
-  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return String(url || ''); }
+}
+
+function setTileIcon(ico, src) {
+  ico.textContent = '';
+  let img = ico.querySelector('img');
+  if (!img) {
+    img = new Image();
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    ico.appendChild(img);
+  }
+  img.src = src;
+  ico.classList.add('has-icon');
+}
+
+function loadFallbackFavicon(ico, link) {
+  const host = hostOf(link.url);
+  let origin = '';
+  try { origin = new URL(link.url).origin; } catch { /* ignore */ }
+  const candidates = [];
+  if (origin && /^https?:/i.test(origin)) candidates.push(origin + '/favicon.ico');
+  candidates.push('https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(host));
+  const probe = new Image();
+  probe.referrerPolicy = 'no-referrer';
+  let i = 0;
+  const next = () => {
+    if (i >= candidates.length) { probe.onload = probe.onerror = null; return; }
+    probe.src = candidates[i++];
+  };
+  probe.onload = () => {
+    if (probe.naturalWidth > 0) {
+      setTileIcon(ico, probe.currentSrc || probe.src);
+      probe.onload = probe.onerror = null;
+    } else next();
+  };
+  probe.onerror = () => next();
+  next();
 }
 
 function renderLinks(links) {
@@ -571,27 +677,23 @@ function renderLinks(links) {
   box.textContent = '';
 
   links.forEach((link) => {
-    const [c1, c2] = paletteFor(link.title || link.url);
+    const host = hostOf(link.url);
     const tile = document.createElement('a');
     tile.className = 'tile';
     tile.href = link.url;
-    tile.title = link.url;
+    tile.title = host;
 
     const ico = document.createElement('div');
     ico.className = 'tile-ico';
-    ico.style.background = `linear-gradient(145deg, ${c1}, ${c2})`;
-    ico.textContent = (link.title || '?').trim().charAt(0).toUpperCase();
+    ico.textContent = (String(link.title || host || '?').trim().charAt(0) || '?').toUpperCase();
 
-    const img = new Image();
-    img.alt = '';
-    img.referrerPolicy = 'no-referrer';
-    img.src = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostOf(link.url))}.ico`;
-    img.addEventListener('load', () => { if (img.naturalWidth > 0) ico.appendChild(img); });
-    img.addEventListener('error', () => img.remove());
+    const builtin = brandIconFor(host);
+    if (builtin) setTileIcon(ico, builtin);
+    else loadFallbackFavicon(ico, link);
 
     const name = document.createElement('span');
     name.className = 'tile-name';
-    name.textContent = link.title || hostOf(link.url);
+    name.textContent = link.title || host;
 
     tile.append(ico, name);
     tile.addEventListener('click', (e) => {

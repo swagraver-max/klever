@@ -53,7 +53,9 @@ body[data-background="minecraft"] .photo-background { display: block; background
 body[data-background="blossom"] .photo-background { display: block; background-image: url("../assets/background-blossom.svg?v=2"); background-position: left top; filter: none; }
 body[data-background="blossom"] .photo-background::after { display: none; }
 body[data-background="blossom"] .scene { opacity: 0; }
-body[data-background="sakura"] .scene, body[data-background="minecraft"] .scene { opacity: .18; }
+body[data-background="sakura"] .scene, body[data-background="minecraft"] .scene, body[data-background="custom"] .scene { opacity: .18; }
+body[data-background="custom"] .photo-background { display: block; background-size: cover; background-position: center; background-repeat: no-repeat; }
+body[data-background="custom"] .scene { opacity: 0; }
 
 .mountains {
   position: absolute;
