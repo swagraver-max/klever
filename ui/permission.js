@@ -150,7 +150,9 @@
     if (e.key === 'Escape') {
       e.preventDefault();
       submit(false);
-    } else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'SELECT')) {
+    } else if (e.key === 'Enter') {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'SELECT' || tag === 'BUTTON') return;
       e.preventDefault();
       submit(true);
     }

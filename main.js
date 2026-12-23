@@ -256,8 +256,18 @@ function onboardingPending() {
   return !(o && o.done === true && String(o.version || '') === onboardingVersion());
 }
 
+function localUiPage(url) {
+  const s = String(url || '');
+  if (!/^file:\/\//i.test(s)) return '';
+  try {
+    const pathname = decodeURIComponent(new URL(s).pathname || '');
+    const m = /\/ui\/([a-z]+)\.html$/i.exec(pathname);
+    return m ? m[1].toLowerCase() : '';
+  } catch { return ''; }
+}
+
 function isOnboardingTab(tab) {
-  return !!tab && (tab.url === ONBOARDING || /\/ui\/onboarding\.html/.test(tab.url || ''));
+  return !!tab && (tab.url === ONBOARDING || localUiPage(tab.url) === 'onboarding');
 }
 
 function saveData() {
@@ -293,8 +303,11 @@ function isProbablyUrl(input) {
 function toUrl(input) {
   const s = input.trim();
   if (!s) return NEWTAB;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
-  if (isProbablyUrl(s)) return 'https://' + s;
+  if (/^(https?|file|klever|chrome|chrome-extension|edge|about|data|blob|view-source|ftp|mailto|tel|sms|magnet):/i.test(s)) return s;
+  if (isProbablyUrl(s)) {
+    const local = /^(localhost|\[::1\]|(?:\d{1,3}\.){3}\d{1,3})(?::\d+)?(?:\/|$)/i.test(s);
+    return (local ? 'http://' : 'https://') + s;
+  }
   return (ENGINE_URLS[data.engine] || ENGINE_URLS.google) + encodeURIComponent(s);
 }
 
@@ -316,30 +329,32 @@ function activeTab() {
 
 function isInternalUrl(url) {
   if (url === NEWTAB || url === ONBOARDING || url === PLANS || url === ABOUT || url === SETTINGS || url === EXTENSIONS || url === DOWNLOADS || url === MENU) return true;
-  return /\/ui\/(newtab|onboarding|plans|about|settings|extensions|downloads|menu)\.html/.test(url || '');
+  return ['newtab', 'onboarding', 'plans', 'about', 'settings', 'extensions', 'downloads', 'menu'].includes(localUiPage(url));
 }
 
 function restoreTarget(url) {
-  if (url === NEWTAB || /\/ui\/newtab\.html/.test(url || '')) return NEWTAB;
-  if (url === ONBOARDING || /\/ui\/onboarding\.html/.test(url || '')) return ONBOARDING;
-  if (url === PLANS || /\/ui\/plans\.html/.test(url || '')) return PLANS;
-  if (url === ABOUT || /\/ui\/about\.html/.test(url || '')) return ABOUT;
-  if (url === SETTINGS || /\/ui\/settings\.html/.test(url || '')) return SETTINGS;
-  if (url === EXTENSIONS || /\/ui\/extensions\.html/.test(url || '')) return EXTENSIONS;
-  if (url === DOWNLOADS || /\/ui\/downloads\.html/.test(url || '')) return DOWNLOADS;
-  if (url === MENU || /\/ui\/menu\.html/.test(url || '')) return MENU;
+  const page = localUiPage(url);
+  if (url === NEWTAB || page === 'newtab') return NEWTAB;
+  if (url === ONBOARDING || page === 'onboarding') return ONBOARDING;
+  if (url === PLANS || page === 'plans') return PLANS;
+  if (url === ABOUT || page === 'about') return ABOUT;
+  if (url === SETTINGS || page === 'settings') return SETTINGS;
+  if (url === EXTENSIONS || page === 'extensions') return EXTENSIONS;
+  if (url === DOWNLOADS || page === 'downloads') return DOWNLOADS;
+  if (url === MENU || page === 'menu') return MENU;
   return url;
 }
 
 function defaultTitle(url) {
-  if (url === NEWTAB || /\/ui\/newtab\.html/.test(url || '')) return 'Новая вкладка';
-  if (url === ONBOARDING || /\/ui\/onboarding\.html/.test(url || '')) return 'Настройка Клевера';
-  if (url === PLANS || /\/ui\/plans\.html/.test(url || '')) return 'Клевер Плюс';
-  if (url === ABOUT || /\/ui\/about\.html/.test(url || '')) return 'О браузере';
-  if (url === SETTINGS || /\/ui\/settings\.html/.test(url || '')) return 'Настройки';
-  if (url === EXTENSIONS || /\/ui\/extensions\.html/.test(url || '')) return 'Расширения';
-  if (url === DOWNLOADS || /\/ui\/downloads\.html/.test(url || '')) return 'Загрузки';
-  if (url === MENU || /\/ui\/menu\.html/.test(url || '')) return 'Меню';
+  const page = localUiPage(url);
+  if (url === NEWTAB || page === 'newtab') return 'Новая вкладка';
+  if (url === ONBOARDING || page === 'onboarding') return 'Настройка Клевера';
+  if (url === PLANS || page === 'plans') return 'Клевер Плюс';
+  if (url === ABOUT || page === 'about') return 'О браузере';
+  if (url === SETTINGS || page === 'settings') return 'Настройки';
+  if (url === EXTENSIONS || page === 'extensions') return 'Расширения';
+  if (url === DOWNLOADS || page === 'downloads') return 'Загрузки';
+  if (url === MENU || page === 'menu') return 'Меню';
   return 'Загрузка…';
 }
 
@@ -419,14 +434,15 @@ const FAVICONS = {
 
 function faviconForUrl(url) {
   const u = String(url || '');
-  if (u === NEWTAB || /\/ui\/newtab\.html/.test(u)) return FAVICONS.klever;
-  if (u === ONBOARDING || /\/ui\/onboarding\.html/.test(u)) return FAVICONS.klever;
-  if (u === PLANS || /\/ui\/plans\.html/.test(u)) return FAVICONS.plans;
-  if (u === ABOUT || /\/ui\/about\.html/.test(u)) return FAVICONS.about;
-  if (u === SETTINGS || /\/ui\/settings\.html/.test(u)) return FAVICONS.settings;
-  if (u === EXTENSIONS || /\/ui\/extensions\.html/.test(u)) return FAVICONS.extensions;
-  if (u === DOWNLOADS || /\/ui\/downloads\.html/.test(u)) return FAVICONS.downloads;
-  if (u === MENU || /\/ui\/menu\.html/.test(u)) return FAVICONS.menu;
+  const page = localUiPage(u);
+  if (u === NEWTAB || page === 'newtab') return FAVICONS.klever;
+  if (u === ONBOARDING || page === 'onboarding') return FAVICONS.klever;
+  if (u === PLANS || page === 'plans') return FAVICONS.plans;
+  if (u === ABOUT || page === 'about') return FAVICONS.about;
+  if (u === SETTINGS || page === 'settings') return FAVICONS.settings;
+  if (u === EXTENSIONS || page === 'extensions') return FAVICONS.extensions;
+  if (u === DOWNLOADS || page === 'downloads') return FAVICONS.downloads;
+  if (u === MENU || page === 'menu') return FAVICONS.menu;
   return FAVICONS.globe;
 }
 
@@ -847,7 +863,7 @@ function recordHistory(url, title) {
 }
 
 function openDownloadsTab() {
-  const existing = tabs.find(t => t.url === DOWNLOADS || /\/ui\/downloads\.html/.test(t.url || ''));
+  const existing = tabs.find(t => t.url === DOWNLOADS || localUiPage(t.url) === 'downloads');
   if (existing) activateTab(existing.id);
   else createTab(DOWNLOADS, true);
 }
@@ -880,7 +896,7 @@ function setBackground(id) {
     if (t.hibernated || !t.view) continue;
     try {
       const u = t.view.webContents.getURL();
-      if (/\/ui\/newtab\.html/.test(u)) t.view.webContents.send('background:update', next);
+      if (localUiPage(u) === 'newtab') t.view.webContents.send('background:update', next);
     } catch { /* ignore */ }
   }
   if (menuWin && !menuWin.isDestroyed()) menuWin.webContents.send('background:update', next);
@@ -1519,7 +1535,7 @@ function broadcastDownloads() {
     if (wc.isDestroyed()) continue;
     let u = '';
     try { u = wc.getURL(); } catch { /* ignore */ }
-    if (/\/ui\/downloads\.html/.test(u)) wc.send('downloads:update', payload);
+    if (localUiPage(u) === 'downloads') wc.send('downloads:update', payload);
   }
 }
 
@@ -2755,7 +2771,8 @@ function pushInternalState() {
     if (t.hibernated || !t.view) continue;
     const wc = t.view.webContents;
     if (wc.isDestroyed()) continue;
-    if (/\/ui\/(settings|extensions)\.html/.test(wc.getURL())) wc.send('internal:state-changed', st);
+    const page = localUiPage(wc.getURL());
+    if (page === 'settings' || page === 'extensions') wc.send('internal:state-changed', st);
   }
   pushExtPopup();
 }
@@ -2936,7 +2953,8 @@ function broadcastUpdateState(state) {
     if (t.hibernated || !t.view) continue;
     try {
       const u = t.view.webContents.getURL();
-      if (/\/ui\/(plans|about|menu)\.html/.test(u)) t.view.webContents.send('update:state', payload);
+      const page = localUiPage(u);
+      if (page === 'plans' || page === 'about' || page === 'menu') t.view.webContents.send('update:state', payload);
     } catch { /* ignore */ }
   }
 }
@@ -3477,7 +3495,7 @@ function extAlarmSchedule(extId, name, info) {
   const now = Date.now();
   let when = info && Number(info.when) ? Number(info.when) : 0;
   const delay = info && Number(info.delayInMinutes) ? Number(info.delayInMinutes) * 60000 : 0;
-  if (!when || when < now) when = now + Math.max(delay, 0);
+  if (!when || when < now) when = now + (delay > 0 ? delay : periodMs);
   const alarmInfo = { name: nm, scheduledTime: when };
   if (periodMs) alarmInfo.periodInMinutes = periodMs / 60000;
   const fire = () => {
@@ -3771,14 +3789,12 @@ function extHookDisplayMedia() {
         const pending = extPendingCapture;
         extPendingCapture = null;
         if (!pending || Date.now() - pending.at > 15000) { callback(null); return; }
-        const rec = extCaptureStreams.get(pending.streamId);
-        if (!rec) { callback(null); return; }
-        const tab = extFindTab(rec.tabId);
+        const tab = extFindTab(pending.tabId);
         const targetWc = tab && tab.view && tab.view.webContents ? tab.view.webContents : null;
         if (!targetWc || targetWc.isDestroyed()) { callback(null); return; }
         // Захват видео и звука вкладки; локальное воспроизведение вкладки
         // глушится (enableLocalEcho=false), звук идёт через offscreen-страницу расширения.
-        callback({ video: targetWc.mainFrame, audio: targetWc.mainFrame });
+        callback({ video: targetWc.mainFrame, audio: targetWc.mainFrame, enableLocalEcho: false });
       } catch (e) {
         console.error('[klever ext] display media:', e);
         try { callback(null); } catch { /* ignore */ }
@@ -4707,7 +4723,7 @@ ipcMain.on('voice:cancel', (e) => {
 /* ------------------------------------------------------------- menu tab */
 
 function isMenuTab(tab) {
-  return !!tab && (tab.url === MENU || /\/ui\/menu\.html/.test(tab.url || ''));
+  return !!tab && (tab.url === MENU || localUiPage(tab.url) === 'menu');
 }
 
 function findMenuTab() {
@@ -4823,7 +4839,7 @@ ipcMain.on('menu:tab-act', (e, rawAct) => {
   if (!tab || !tab.view) return;
   let cur = '';
   try { cur = e.sender.getURL(); } catch { /* ignore */ }
-  if (!(isMenuTab(tab) || /\/ui\/menu\.html/.test(cur))) return;
+  if (!(isMenuTab(tab) || localUiPage(cur) === 'menu')) return;
   const act = String(rawAct || '');
 
   if (act.startsWith('theme:')) { setTheme(act.slice(6)); return; }

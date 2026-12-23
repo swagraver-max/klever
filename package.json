@@ -1,1 +1,1 @@
-{"name":"klever","version":"1.3.5","main":"main.js","dependencies":{"electron":"^45.7.0","sherpa-onnx-node":"^2.0.4"},"description":"Клевер — браузер на Chromium (Electron), создано swagraver-max","author":"swagraver-max","license":"GPL-3.0-only"}
+{"name":"klever","version":"1.3.6","main":"main.js","dependencies":{"electron":"^45.7.0","sherpa-onnx-node":"^2.0.4"},"description":"Клевер — браузер на Chromium (Electron), создано swagraver-max","author":"swagraver-max","license":"GPL-3.0-only"}
